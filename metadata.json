@@ -1,0 +1,7 @@
+{
+  "name": "Apex HVAC Systems",
+  "description": "Professional HVAC services with an AI-powered emergency voice assistant.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

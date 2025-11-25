@@ -1,0 +1,64 @@
+
+export interface ServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+}
+
+export enum ConnectionState {
+  DISCONNECTED = 'disconnected',
+  CONNECTING = 'connecting',
+  CONNECTED = 'connected',
+  ERROR = 'error',
+}
+
+export interface Interaction {
+  id: string;
+  date: string;
+  type: 'call' | 'appointment' | 'inquiry' | 'web_form';
+  notes: string;
+  sentiment?: 'positive' | 'neutral' | 'negative';
+}
+
+export type VerificationMethod = 'SMS' | 'Email';
+
+export interface Customer {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string; // Helper for display
+  email?: string;
+  phoneNumber: string;
+  address?: string;
+  marketingConsent: boolean;
+  smsVerified: boolean;
+  interactions: Interaction[];
+  createdAt: string;
+  preferredContactMethod?: 'Phone' | 'WhatsApp' | 'Email';
+}
+
+export type Language = 'en' | 'tr';
+export type Theme = 'light' | 'dark';
+
+export type VoiceName = 'Puck' | 'Charon' | 'Kore' | 'Fenrir' | 'Aoede';
+
+export interface WhatsAppConfig {
+  phoneNumber: string;
+  welcomeMessage: string;
+  enabled: boolean;
+}
+
+export interface SocialConfig {
+  facebook: string;
+  instagram: string;
+  twitter: string;
+  linkedin: string;
+}
+
+export interface Translations {
+  [key: string]: {
+    en: string;
+    tr: string;
+  }
+}
