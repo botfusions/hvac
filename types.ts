@@ -38,7 +38,7 @@ export interface Customer {
   preferredContactMethod?: 'Phone' | 'WhatsApp' | 'Email';
 }
 
-export type Language = 'en' | 'tr';
+export type Language = 'en' | 'tr' | 'es';
 export type Theme = 'light' | 'dark';
 
 export type VoiceName = 'Puck' | 'Charon' | 'Kore' | 'Fenrir' | 'Aoede';

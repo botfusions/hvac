@@ -1,88 +1,163 @@
-# Apex HVAC Systems - AI-Powered Service Platform
+# 🌡️ APEX HVAC Systems - Intelligent Climate Control
 
-A next-generation HVAC service application featuring a real-time **Voice AI Assistant** powered by Google's Gemini Multimodal Live API. This project demonstrates the future of customer service by combining traditional web tools with advanced conversational AI.
+Modern, AI-powered HVAC (Heating, Ventilation, and Air Conditioning) company website with multilingual support, CRM integration, and voice assistant capabilities.
 
-![Apex HVAC Hero](https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=80)
+## ✨ Features
 
-## 🚀 Key Features
+- 🌍 **Multilingual Support**: English, Turkish, and Spanish
+- 🎨 **Modern UI/UX**: Beautiful gradients, animations, and dark mode
+- 🤖 **AI Voice Assistant**: Google Gemini-powered customer service
+- 📊 **Built-in CRM**: Customer management with interaction tracking
+- 📱 **Responsive Design**: Works perfectly on all devices
+- 🔐 **Admin Panel**: Secure dashboard for managing customers and settings
+- 🔗 **Integrations**: Baserow database sync, WhatsApp Business
+- ✉️ **Email/SMS Verification**: Two-factor authentication for leads
+- 🎯 **Particle Network Animation**: Eye-catching background effects
 
-### 🤖 Gemini Live Voice Assistant
-- **Real-time Two-Way Audio:** Users can talk to "Apex AI" naturally without pressing buttons after the connection is established.
-- **Multilingual Support:** Automatically detects and speaks **Turkish** or **English**.
-- **Tool Calling (Function Calling):**
-  - `lookupCustomer`: Identifies repeat customers by phone number.
-  - `scheduleAppointment`: Real-time booking that syncs with the internal CRM.
-- **Audio Visualization:** Dynamic UI bars reacting to voice amplitude.
+## 🚀 Quick Start
 
-### 🛠️ Admin Panel & CRM
-- **Secure Access:** Custom Email/Password authentication (No external Auth provider required).
-- **Dashboard:** View customer data, interaction logs, and marketing consent status.
-- **Settings:** Configure Voice Persona (Kore, Fenrir, etc.) and Social Media links.
-- **Integrations:** 
-  - **Baserow:** Sync customer leads to an external database.
-  - **WhatsApp:** Configure the floating quick-chat button.
+### Prerequisites
 
-### 🌐 Modern UI/UX
-- **Responsive Design:** Built with Tailwind CSS for mobile and desktop.
-- **Dark Mode:** Fully supported system-wide dark theme.
-- **Lead Generation:** Interactive form with simulated OTP verification (SMS/Email).
+- Node.js 18+ and npm
 
-## 🔑 Login Credentials (Admin Panel)
+### Installation
 
-Access the Admin Panel by pressing `Ctrl + Shift + A` or via the secret link/button if enabled.
+1. Clone the repository:
+```bash
+git clone https://github.com/YOUR_USERNAME/apex-hvac-systems.git
+cd apex-hvac-systems
+```
 
-- **Email:** `admin@apexhvac.com`
-- **Password:** `admin123`
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Create environment file:
+```bash
+cp .env.example .env.local
+```
+
+4. Configure your environment variables in `.env.local`:
+```env
+VITE_GEMINI_API_KEY=your_gemini_api_key_here
+VITE_ADMIN_EMAIL=admin@apexhvac.com
+VITE_ADMIN_PASSWORD_HASH=your_hashed_password
+```
+
+5. Start development server:
+```bash
+npm run dev
+```
+
+Visit `http://localhost:3000` in your browser.
+
+## 🔐 Security
+
+### Admin Access
+
+- **Default Email**: `admin@apexhvac.com`
+- **Default Password**: `demo2024` (CHANGE THIS IN PRODUCTION!)
+- **Keyboard Shortcut**: `Ctrl + Shift + A` to open admin panel
+
+### Password Hash Generation
+
+To generate a password hash for production:
+
+```javascript
+const simpleHash = (str) => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return hash.toString();
+};
+
+console.log(simpleHash('your_secure_password'));
+```
+
+⚠️ **IMPORTANT**: This is a demo hash function. For production, use proper backend authentication with bcrypt or similar.
+
+## 📦 Build for Production
+
+```bash
+npm run build
+```
+
+The built files will be in the `dist` directory.
+
+## 🌐 Deployment
+
+### Netlify (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to Netlify
+3. Configure build settings:
+   - **Build command**: `npm run build`
+   - **Publish directory**: `dist`
+4. Add environment variables in Netlify dashboard
+5. Deploy!
+
+### Environment Variables for Netlify
+
+Add these in your Netlify dashboard under Site Settings → Environment Variables:
+
+```
+VITE_GEMINI_API_KEY=your_actual_key
+VITE_ADMIN_EMAIL=your_admin_email
+VITE_ADMIN_PASSWORD_HASH=your_hashed_password
+```
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** React 19, TypeScript, Vite
-- **Styling:** Tailwind CSS, Lucide React (Icons)
-- **AI SDK:** `@google/genai` (Gemini 2.5 Flash Native Audio)
-- **State Management:** React Hooks + LocalStorage (for persistence)
-- **Audio Processing:** Native Web Audio API (PCM 16-bit encoding/decoding)
+- **Framework**: React 19 + TypeScript
+- **Build Tool**: Vite 6
+- **Styling**: Vanilla CSS with Tailwind-like utilities
+- **Icons**: Lucide React
+- **AI**: Google Gemini API
+- **Backend**: Firebase (optional)
+- **CRM**: Baserow.io integration
 
-## 📦 Installation & Setup
+## 📱 Features Breakdown
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/your-username/apex-hvac.git
-   cd apex-hvac
-   ```
+### Voice Assistant
+- Powered by Google Gemini AI
+- Multiple voice personas (Kore, Fenrir, Puck, Aoede, Charon)
+- Real-time speech recognition and synthesis
+- Context-aware responses
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+### CRM System
+- Customer data management
+- Interaction logging
+- Marketing consent tracking
+- Baserow cloud sync
 
-3. **Environment Configuration**
-   Create a `.env` file in the root directory and add your Google Gemini API key:
-   ```env
-   API_KEY=your_google_ai_studio_api_key_here
-   ```
+### Admin Panel
+- Customer list with activity logs
+- System settings configuration
+- Integration management
+- Voice assistant customization
 
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
+## 🌍 Supported Languages
 
-## 🧩 Architecture Highlights
-
-### Gemini Live Service (`services/geminiLiveService.ts`)
-Handles the WebSocket connection to Google's GenAI servers. It manages:
-- Microphone stream capture.
-- Audio downsampling and PCM conversion.
-- Handling `serverContent` (Audio) and `toolCall` (Logic) messages.
-
-### CRM Service (`services/crmService.ts`)
-A robust mock-backend service that:
-- Persists data to `localStorage`.
-- Simulates OTP sending/verifying.
-- Syncs data with **Baserow** (if enabled in Admin settings).
-
-## ⚠️ Notes
-- **Firebase Removed:** The project previously used Firebase but has migrated to a custom lightweight auth system to avoid configuration overhead and domain errors.
-- **Audio Permissions:** The app requires Microphone access (`navigator.mediaDevices.getUserMedia`) to function.
+- 🇬🇧 English (EN)
+- 🇹🇷 Turkish (TR)
+- 🇪🇸 Spanish (ES)
 
 ## 📄 License
-MIT License - Free for educational and commercial use.
+
+MIT License - feel free to use this project for your own HVAC business!
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📞 Support
+
+For support, email support@apexhvac.com or open an issue on GitHub.
+
+---
+
+**Built with ❤️ for modern HVAC businesses**
