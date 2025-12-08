@@ -31,6 +31,9 @@ export interface Customer {
   email?: string;
   phoneNumber: string;
   address?: string;
+  company?: string;
+  country?: string;
+  status?: 'Active' | 'Inactive';
   marketingConsent: boolean;
   smsVerified: boolean;
   interactions: Interaction[];
@@ -54,6 +57,13 @@ export interface SocialConfig {
   instagram: string;
   twitter: string;
   linkedin: string;
+}
+
+export interface ManagerConfig {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
 }
 
 export interface Translations {

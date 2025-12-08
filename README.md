@@ -1,163 +1,68 @@
-# 🌡️ APEX HVAC Systems - Intelligent Climate Control
+# Apex HVAC Systems CRM & Landing Page
 
-Modern, AI-powered HVAC (Heating, Ventilation, and Air Conditioning) company website with multilingual support, CRM integration, and voice assistant capabilities.
+Modern, high-performance HVAC service website with an integrated CRM and Admin Dashboard. Built with React, Vite, and Twilio for SMS notifications.
 
-## ✨ Features
+## 🚀 Features
 
-- 🌍 **Multilingual Support**: English, Turkish, and Spanish
-- 🎨 **Modern UI/UX**: Beautiful gradients, animations, and dark mode
-- 🤖 **AI Voice Assistant**: Google Gemini-powered customer service
-- 📊 **Built-in CRM**: Customer management with interaction tracking
-- 📱 **Responsive Design**: Works perfectly on all devices
-- 🔐 **Admin Panel**: Secure dashboard for managing customers and settings
-- 🔗 **Integrations**: Baserow database sync, WhatsApp Business
-- ✉️ **Email/SMS Verification**: Two-factor authentication for leads
-- 🎯 **Particle Network Animation**: Eye-catching background effects
+*   **Modern Landing Page:** Responsive design, glassmorphism UI, animated sections.
+*   **Admin Dashboard:** Manage customers, view logs, and configure site settings.
+*   **SMS Integration (Twilio):**
+    *   Automatic SMS verification (OTP) for new leads.
+    *   Automatic "Registration Received" SMS to customers.
+    *   Instant SMS notification to the Manager upon new registration.
+*   **Multi-Language Support:** English, Spanish, and Turkish (TR/EN/ES).
+*   **Dark Mode:** Fully supported dark/light theme switching.
+*   **Manager Profile:** Configure manager contact details directly from the Admin Panel.
 
-## 🚀 Quick Start
+## 🛠️ Installation & Local Development
 
-### Prerequisites
+1.  **Install Dependencies:**
+    ```bash
+    npm install
+    ```
 
-- Node.js 18+ and npm
+2.  **Environment Variables:**
+    Create a `.env` file in the root directory (based on `.env.example`).
+    Required for local development if you want to test Gemini AI or other features, but Twilio keys are currently hardcoded in `server.js` for local dev simplicity (ensure security for production!).
+    
+    *For Vercel Deployment, you MUST add these as Environment Variables:*
+    *   `TWILIO_ACCOUNT_SID`
+    *   `TWILIO_API_KEY`
+    *   `TWILIO_API_SECRET`
+    *   `TWILIO_FROM_NUMBER`
 
-### Installation
+3.  **Start Development Server:**
+    ```bash
+    npm run dev
+    ```
+    This command concurrently starts:
+    *   **Vite Frontend:** `http://localhost:3000` (Proxies `/api` requests to backend)
+    *   **Local Backend:** `http://localhost:3006` (Handles SMS sending locally)
 
-1. Clone the repository:
-```bash
-git clone https://github.com/YOUR_USERNAME/apex-hvac-systems.git
-cd apex-hvac-systems
-```
+## ☁️ Deployment (Vercel)
 
-2. Install dependencies:
-```bash
-npm install
-```
+This project is optimized for **Vercel**.
 
-3. Create environment file:
-```bash
-cp .env.example .env.local
-```
+1.  Push code to GitHub.
+2.  Import project in Vercel.
+3.  **Important:** Add the Twilio Environment Variables in Vercel Project Settings.
+4.  Deploy!
+    *   The `api/` folder contains Serverless Functions that Vercel automatically detects.
+    *   Frontend handles routing and API calls seamlessly.
 
-4. Configure your environment variables in `.env.local`:
-```env
-VITE_GEMINI_API_KEY=your_gemini_api_key_here
-VITE_ADMIN_EMAIL=admin@apexhvac.com
-VITE_ADMIN_PASSWORD_HASH=your_hashed_password
-```
+## ⚠️ Known Limitations
 
-5. Start development server:
-```bash
-npm run dev
-```
+*   **Twilio Trial Account:** If you are using a Twilio Trial account, you can only send SMS to **verified numbers** (numbers you added to "Verified Caller IDs" in Twilio Console). To send SMS to any customer, you must upgrade your Twilio account.
 
-Visit `http://localhost:3000` in your browser.
+## 📂 Project Structure
 
-## 🔐 Security
+*   `/components`: React UI components (AdminDashboard, etc.)
+*   `/services`: Logic for CRM, LocalStorage, and API calls.
+*   `/api`: Serverless functions for Vercel (SMS handling).
+*   `server.js`: Local Express server for testing SMS locally.
 
-### Admin Access
+## 🔄 Recent Updates
 
-- **Default Email**: `admin@apexhvac.com`
-- **Default Password**: `demo2024` (CHANGE THIS IN PRODUCTION!)
-- **Keyboard Shortcut**: `Ctrl + Shift + A` to open admin panel
-
-### Password Hash Generation
-
-To generate a password hash for production:
-
-```javascript
-const simpleHash = (str) => {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  return hash.toString();
-};
-
-console.log(simpleHash('your_secure_password'));
-```
-
-⚠️ **IMPORTANT**: This is a demo hash function. For production, use proper backend authentication with bcrypt or similar.
-
-## 📦 Build for Production
-
-```bash
-npm run build
-```
-
-The built files will be in the `dist` directory.
-
-## 🌐 Deployment
-
-### Netlify (Recommended)
-
-1. Push your code to GitHub
-2. Connect your repository to Netlify
-3. Configure build settings:
-   - **Build command**: `npm run build`
-   - **Publish directory**: `dist`
-4. Add environment variables in Netlify dashboard
-5. Deploy!
-
-### Environment Variables for Netlify
-
-Add these in your Netlify dashboard under Site Settings → Environment Variables:
-
-```
-VITE_GEMINI_API_KEY=your_actual_key
-VITE_ADMIN_EMAIL=your_admin_email
-VITE_ADMIN_PASSWORD_HASH=your_hashed_password
-```
-
-## 🛠️ Tech Stack
-
-- **Framework**: React 19 + TypeScript
-- **Build Tool**: Vite 6
-- **Styling**: Vanilla CSS with Tailwind-like utilities
-- **Icons**: Lucide React
-- **AI**: Google Gemini API
-- **Backend**: Firebase (optional)
-- **CRM**: Baserow.io integration
-
-## 📱 Features Breakdown
-
-### Voice Assistant
-- Powered by Google Gemini AI
-- Multiple voice personas (Kore, Fenrir, Puck, Aoede, Charon)
-- Real-time speech recognition and synthesis
-- Context-aware responses
-
-### CRM System
-- Customer data management
-- Interaction logging
-- Marketing consent tracking
-- Baserow cloud sync
-
-### Admin Panel
-- Customer list with activity logs
-- System settings configuration
-- Integration management
-- Voice assistant customization
-
-## 🌍 Supported Languages
-
-- 🇬🇧 English (EN)
-- 🇹🇷 Turkish (TR)
-- 🇪🇸 Spanish (ES)
-
-## 📄 License
-
-MIT License - feel free to use this project for your own HVAC business!
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📞 Support
-
-For support, email support@apexhvac.com or open an issue on GitHub.
-
----
-
-**Built with ❤️ for modern HVAC businesses**
+*   **Security:** Moved sensitive Twilio credentials from `server.js` to `.env` file to prevent accidental exposure.
+*   **Cleanup:** Removed temporary files and unused assets.
+*   **Safety:** Added `.env` to `.gitignore`.

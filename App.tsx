@@ -1,8 +1,10 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Phone, Wind, ShieldCheck, Thermometer, Fan, Menu, X, ArrowRight, Database, User, Calendar, Globe, Moon, Sun, Lock, Send, CheckCircle, Loader2, Settings, CloudLightning, Mic, Speaker, MessageCircle, Link as LinkIcon, LogOut, Mail, Smartphone, KeyRound } from 'lucide-react';
+import { Phone, Wind, ShieldCheck, Thermometer, Fan, Menu, X, ArrowRight, Database, User, Calendar, Globe, Moon, Sun, Lock, Send, CheckCircle, Loader2, Settings, CloudLightning, Mic, Speaker, MessageCircle, Link as LinkIcon, LogOut, Mail, Smartphone, KeyRound, LayoutDashboard, Package, Users, DollarSign, Megaphone, HelpCircle, Search, ChevronRight, ChevronLeft, TrendingUp, TrendingDown, Monitor, MapPin } from 'lucide-react';
 import { VoiceAssistant } from './components/VoiceAssistant';
 import { ParticleNetwork } from './components/ParticleNetwork';
+import { AdminDashboard } from './components/AdminDashboard';
+import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { CrmService } from './services/crmService';
 import { Customer, Language, Theme, VoiceName, VerificationMethod } from './types';
 
@@ -161,7 +163,7 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
     setLoading(false);
 
     if (verified) {
-      CrmService.createCustomer({
+      const newCustomer = await CrmService.createCustomer({
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
@@ -171,6 +173,13 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
         preferredContactMethod: formData.preference as any
       });
       CrmService.logInteraction(formData.phone, `Web Form Inquiry. Pref: ${formData.preference}`, 'web_form');
+
+      CrmService.logInteraction(formData.phone, `Web Form Inquiry. Pref: ${formData.preference}`, 'web_form');
+
+      // Send confirmation WhatsApp (Auto)
+      CrmService.sendCustomerConfirmation(newCustomer, lang);
+      CrmService.notifyManagerNewCustomer(newCustomer);
+
       setSuccess(true);
     } else {
       alert(lang === 'en' ? 'Invalid Code' : lang === 'es' ? 'Código Inválido' : 'Hatalı Kod');
@@ -182,7 +191,11 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
       <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur p-8 rounded-2xl shadow-xl text-center border border-green-500/30">
         <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
         <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">{lang === 'en' ? 'Request Received' : lang === 'es' ? 'Solicitud Recibida' : 'Talebiniz Alındı'}</h3>
-        <p className="text-slate-600 dark:text-slate-300">{lang === 'en' ? 'Our AI dispatcher will contact you shortly.' : lang === 'es' ? 'Nuestro asistente de IA se pondrá en contacto con usted en breve.' : 'Yapay zeka asistanımız en kısa sürede sizinle iletişime geçecektir.'}</p>
+        <p className="text-slate-600 dark:text-slate-300 mb-6">{lang === 'en' ? 'Our AI dispatcher will contact you shortly.' : lang === 'es' ? 'Nuestro asistente de IA se pondrá en contacto con usted en breve.' : 'Yapay zeka asistanımız en kısa sürede sizinle iletişime geçecektir.'}</p>
+
+        <button onClick={() => window.location.reload()} className="text-blue-500 hover:text-blue-600 underline text-sm">
+          {lang === 'tr' ? 'Yeni Form Doldur' : 'Submit New Form'}
+        </button>
       </div>
     );
   }
@@ -272,10 +285,8 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
 };
 
 // --- Admin Panel Component ---
-const AdminPanel = ({ lang, onClose }: { lang: Language, onClose: () => void }) => {
+const AdminPanel = ({ lang, theme, onClose }: { lang: Language, theme: Theme, onClose: () => void }) => {
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<'crm' | 'settings' | 'integrations'>('crm');
-  const [customers, setCustomers] = useState<Customer[]>([]);
 
   // Login Form State
   const [email, setEmail] = useState('');
@@ -283,36 +294,14 @@ const AdminPanel = ({ lang, onClose }: { lang: Language, onClose: () => void }) 
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  // Settings State
-  const [baserowConfig, setBaserowConfig] = useState(CrmService.getBaserowConfig());
-  const [waConfig, setWaConfig] = useState(CrmService.getWhatsAppConfig());
-  const [selectedVoice, setSelectedVoice] = useState<VoiceName>('Kore');
-  const [socialConfig, setSocialConfig] = useState(CrmService.getSocialConfig());
-
   const txt = t[lang];
-
-  useEffect(() => {
-    const saved = localStorage.getItem('apex_voice_name') as VoiceName;
-    if (saved) setSelectedVoice(saved);
-  }, []);
-
-  useEffect(() => {
-    if (currentUser && activeTab === 'crm') {
-      const load = () => setCustomers(CrmService.getAllCustomers());
-      load();
-      window.addEventListener('crm-updated', load);
-      return () => window.removeEventListener('crm-updated', load);
-    }
-  }, [currentUser, activeTab]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
     setLoginError('');
 
-    // Simulate Network Request
     setTimeout(() => {
-      // Simple hash function for demo (use proper backend auth in production!)
       const simpleHash = (str: string) => {
         let hash = 0;
         for (let i = 0; i < str.length; i++) {
@@ -323,7 +312,6 @@ const AdminPanel = ({ lang, onClose }: { lang: Language, onClose: () => void }) 
         return hash.toString();
       };
 
-      // Get credentials from environment or use defaults (DEMO ONLY)
       const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@apexhvac.com';
       const adminPasswordHash = import.meta.env.VITE_ADMIN_PASSWORD_HASH || simpleHash('demo2024');
 
@@ -340,15 +328,6 @@ const AdminPanel = ({ lang, onClose }: { lang: Language, onClose: () => void }) 
     setCurrentUser(null);
     setEmail('');
     setPassword('');
-  };
-
-  const handleSaveSettings = () => {
-    CrmService.setBaserowConfig(baserowConfig);
-    CrmService.setWhatsAppConfig(waConfig);
-    CrmService.setSocialConfig(socialConfig);
-    localStorage.setItem('apex_voice_name', selectedVoice);
-    alert(lang === 'tr' ? 'Ayarlar kaydedildi.' : lang === 'es' ? 'Configuración guardada.' : 'Settings saved.');
-    window.dispatchEvent(new Event('config-updated'));
   };
 
   // Not Logged In
@@ -425,276 +404,16 @@ const AdminPanel = ({ lang, onClose }: { lang: Language, onClose: () => void }) 
     );
   }
 
-  // Logged In
+  // Logged In - Use new AdminDashboard
   return (
-    <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 overflow-auto transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-          <div className="flex items-center gap-3">
-            <Database className="w-8 h-8 text-blue-500" />
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Apex CRM <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded ml-2">ADMIN</span></h1>
-              <p className="text-xs text-slate-500">Logged in as {currentUser.email}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button onClick={handleLogout} className="bg-red-50 dark:bg-red-900/20 text-red-600 px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold hover:bg-red-100 transition-colors">
-              <LogOut className="w-4 h-4" /> Logout
-            </button>
-            <button onClick={onClose} className="bg-slate-200 dark:bg-slate-800 p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-300 transition-colors"><X /></button>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-4 mb-6 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab('crm')}
-            className={`pb-3 px-2 font-medium transition-colors whitespace-nowrap ${activeTab === 'crm' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'}`}
-          >
-            {txt.admin_tab_crm}
-          </button>
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`pb-3 px-2 font-medium transition-colors whitespace-nowrap ${activeTab === 'settings' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'}`}
-          >
-            {txt.admin_tab_settings}
-          </button>
-          <button
-            onClick={() => setActiveTab('integrations')}
-            className={`pb-3 px-2 font-medium transition-colors whitespace-nowrap ${activeTab === 'integrations' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'}`}
-          >
-            {txt.admin_tab_integrations}
-          </button>
-        </div>
-
-        {activeTab === 'crm' && (
-          <div className="grid gap-6">
-            <div className="flex justify-end">
-              <button onClick={() => CrmService.createRandomCustomer()} className="text-sm bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 px-4 py-2 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-2">
-                <User className="w-4 h-4" />
-                {lang === 'tr' ? 'Örnek Veri Ekle' : lang === 'es' ? 'Agregar Datos de Ejemplo' : 'Add Sample Data'}
-              </button>
-            </div>
-            {customers.map(customer => (
-              <div key={customer.id} className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-slate-700">
-                <div className="flex flex-col md:flex-row justify-between md:items-start gap-4 mb-6 border-b border-gray-100 dark:border-slate-700 pb-4">
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      {customer.firstName} {customer.lastName}
-                      {customer.smsVerified && <ShieldCheck className="w-4 h-4 text-green-500" title="Verified" />}
-                    </h3>
-                    <div className="text-slate-500 dark:text-slate-400 text-sm mt-1 space-y-1">
-                      <p className="flex items-center gap-2"><Phone className="w-3 h-3" /> {customer.phoneNumber}</p>
-                      {customer.email && <p className="flex items-center gap-2">@ {customer.email}</p>}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 text-xs flex-col items-end">
-                    <span className={`px-2 py-1 rounded-full ${customer.marketingConsent ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                      Marketing: {customer.marketingConsent ? 'ON' : 'OFF'}
-                    </span>
-                    <span className="text-blue-500 font-medium">Pref: {customer.preferredContactMethod || 'N/A'}</span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Activity Log</h4>
-                  {customer.interactions.length === 0 ? (
-                    <div className="text-sm text-slate-500 italic">No activity recorded.</div>
-                  ) : (
-                    <div className="space-y-3">
-                      {customer.interactions.slice().reverse().map(int => (
-                        <div key={int.id} className="flex gap-3 text-sm">
-                          <div className="min-w-[120px] text-xs text-slate-400 pt-0.5">
-                            {new Date(int.date).toLocaleDateString()} {new Date(int.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </div>
-                          <div className="flex-1 bg-slate-50 dark:bg-slate-700/50 p-3 rounded-lg border-l-2 border-blue-500">
-                            <div className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase mb-1">{int.type}</div>
-                            <p className="text-slate-700 dark:text-slate-300">{int.notes}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* --- SETTINGS TAB --- */}
-        {activeTab === 'settings' && (
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 shadow-sm border border-gray-200 dark:border-slate-700">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-lg">
-                  <Speaker className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">{txt.voice_title}</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{txt.voice_desc}</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{txt.voice_label}</label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {['Kore', 'Fenrir', 'Puck', 'Aoede', 'Charon'].map((v) => (
-                      <button
-                        key={v}
-                        onClick={() => setSelectedVoice(v as VoiceName)}
-                        className={`px-4 py-3 rounded-lg border text-sm font-semibold transition-all flex items-center justify-between ${selectedVoice === v ? 'border-purple-500 bg-purple-50 text-purple-700 dark:bg-purple-900/20 dark:text-purple-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-purple-300'}`}
-                      >
-                        {v}
-                        {selectedVoice === v && <CheckCircle className="w-4 h-4 text-purple-500" />}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-xs text-slate-400 mt-2">
-                    {selectedVoice === 'Kore' || selectedVoice === 'Aoede' ? 'Female Voice' : 'Male Voice'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 shadow-sm border border-gray-200 dark:border-slate-700">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-lg">
-                  <Globe className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">Social Media</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Links for footer icons.</p>
-                </div>
-              </div>
-              <div className="space-y-3">
-                <input type="text" placeholder="Facebook URL" value={socialConfig.facebook} onChange={e => setSocialConfig({ ...socialConfig, facebook: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 text-sm outline-none dark:text-white" />
-                <input type="text" placeholder="Instagram URL" value={socialConfig.instagram} onChange={e => setSocialConfig({ ...socialConfig, instagram: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 text-sm outline-none dark:text-white" />
-                <input type="text" placeholder="Twitter (X) URL" value={socialConfig.twitter} onChange={e => setSocialConfig({ ...socialConfig, twitter: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 text-sm outline-none dark:text-white" />
-                <input type="text" placeholder="LinkedIn URL" value={socialConfig.linkedin} onChange={e => setSocialConfig({ ...socialConfig, linkedin: e.target.value })} className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 text-sm outline-none dark:text-white" />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* --- INTEGRATIONS TAB --- */}
-        {activeTab === 'integrations' && (
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 shadow-sm border border-gray-200 dark:border-slate-700">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded-lg">
-                  <CloudLightning className="w-6 h-6 text-green-600 dark:text-green-400" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">{txt.baserow_title}</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{txt.baserow_desc}</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={baserowConfig.enabled}
-                      onChange={e => setBaserowConfig({ ...baserowConfig, enabled: e.target.checked })}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
-                    <span className="ml-3 text-sm font-medium text-gray-900 dark:text-gray-300">Enable Baserow Sync</span>
-                  </label>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Database API Token</label>
-                  <input
-                    type="password"
-                    value={baserowConfig.apiKey}
-                    onChange={e => setBaserowConfig({ ...baserowConfig, apiKey: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none dark:text-white"
-                    placeholder="Token..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Table ID</label>
-                  <input
-                    type="text"
-                    value={baserowConfig.tableId}
-                    onChange={e => setBaserowConfig({ ...baserowConfig, tableId: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none dark:text-white"
-                    placeholder="e.g. 12345"
-                  />
-                </div>
-                <div className="mt-2 text-xs text-slate-500">
-                  API: baserow.botfusions.com (Self-Hosted)
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-slate-800 rounded-xl p-8 shadow-sm border border-gray-200 dark:border-slate-700">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded-lg">
-                  <MessageCircle className="w-6 h-6 text-[#25D366]" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">{txt.whatsapp_title}</h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{txt.whatsapp_desc}</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={waConfig.enabled}
-                      onChange={e => setWaConfig({ ...waConfig, enabled: e.target.checked })}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-500"></div>
-                    <span className="ml-3 text-sm font-medium text-gray-900 dark:text-gray-300">Show WhatsApp Button</span>
-                  </label>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{txt.wa_phone_label}</label>
-                  <input
-                    type="tel"
-                    value={waConfig.phoneNumber}
-                    onChange={e => setWaConfig({ ...waConfig, phoneNumber: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 outline-none dark:text-white"
-                    placeholder="90555..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{txt.wa_msg_label}</label>
-                  <input
-                    type="text"
-                    value={waConfig.welcomeMessage}
-                    onChange={e => setWaConfig({ ...waConfig, welcomeMessage: e.target.value })}
-                    className="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 outline-none dark:text-white"
-                    placeholder="Hello..."
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab !== 'crm' && (
-          <div className="mt-6 flex justify-end">
-            <button
-              onClick={handleSaveSettings}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-blue-600/20"
-            >
-              <Settings className="w-5 h-5" />
-              {txt.save}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    <AdminDashboard
+      lang={lang}
+      theme={theme}
+      currentUser={currentUser}
+      onLogout={handleLogout}
+      onClose={onClose}
+      txt={txt}
+    />
   );
 };
 
@@ -802,10 +521,10 @@ function App() {
   return (
     <div className={`min-h-screen font-sans ${theme === 'dark' ? 'dark' : ''}`}>
 
-      {showAdmin && <AdminPanel lang={lang} onClose={() => setShowAdmin(false)} />}
+      {showAdmin && <AdminPanel lang={lang} theme={theme} onClose={() => setShowAdmin(false)} />}
 
       {/* Navbar */}
-      <nav className="fixed w-full z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
+      <nav className="fixed w-full z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800 transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-20 items-center">
             <div className="flex items-center gap-2">
@@ -838,8 +557,12 @@ function App() {
                   {lang === 'es' && 'ES'}
                 </span>
               </button>
-              <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Theme">
-                {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5 text-yellow-400" />}
+              <button
+                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-150 active:scale-90"
+                title="Toggle Theme"
+              >
+                {theme === 'light' ? <Moon className="w-5 h-5 transition-transform duration-150" /> : <Sun className="w-5 h-5 text-yellow-400 transition-transform duration-150" />}
               </button>
             </div>
           </div>
@@ -847,7 +570,7 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen pt-20 flex items-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+      <section className="relative min-h-screen pt-20 flex items-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-150">
         {/* Particle Network Background */}
         <ParticleNetwork />
 
@@ -972,18 +695,7 @@ function App() {
         </div>
       </footer>
 
-      {/* WhatsApp Button */}
-      {waConfig.enabled && (
-        <a
-          href={`https://wa.me/${waConfig.phoneNumber}?text=${encodeURIComponent(waConfig.welcomeMessage)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="fixed bottom-6 left-6 z-40 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center gap-2 group"
-        >
-          <MessageCircle className="w-6 h-6" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap font-bold">WhatsApp</span>
-        </a>
-      )}
+
 
       {/* Voice Assistant */}
       <VoiceAssistant />
