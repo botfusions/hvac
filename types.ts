@@ -72,3 +72,14 @@ export interface Translations {
     tr: string;
   }
 }
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  excerpt: string;
+  content?: string;
+  date: string;
+  image: string;
+  slug: string;
+  tags?: string[];
+}

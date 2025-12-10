@@ -34,7 +34,7 @@ app.post('/api/send-whatsapp', async (req, res) => {
         res.json({ success: true, sid: response.sid });
     } catch (error) {
         console.error('WhatsApp Error:', error);
-        res.status(500).json({ success: false, error: error.message });
+        res.status(error.status || 500).json({ success: false, error: error.message });
     }
 });
 
@@ -52,7 +52,7 @@ app.post('/api/send-sms', async (req, res) => {
         res.json({ success: true, sid: response.sid });
     } catch (error) {
         console.error('SMS Error:', error);
-        res.status(500).json({ success: false, error: error.message });
+        res.status(error.status || 500).json({ success: false, error: error.message });
     }
 });
 

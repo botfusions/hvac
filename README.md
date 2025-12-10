@@ -35,24 +35,21 @@ Modern, high-performance HVAC service website with an integrated CRM and Admin D
     ```bash
     npm run dev
     ```
-    This command concurrently starts:
     *   **Vite Frontend:** `http://localhost:3000` (Proxies `/api` requests to backend)
-    *   **Local Backend:** `http://localhost:3006` (Handles SMS sending locally)
+    *   **Local Backend:** `http://localhost:3006` (Handles SMS sending locally via `server.js`)
 
 ## ☁️ Deployment (Vercel)
-
-This project is optimized for **Vercel**.
 
 1.  Push code to GitHub.
 2.  Import project in Vercel.
 3.  **Important:** Add the Twilio Environment Variables in Vercel Project Settings.
 4.  Deploy!
-    *   The `api/` folder contains Serverless Functions that Vercel automatically detects.
-    *   Frontend handles routing and API calls seamlessly.
 
 ## ⚠️ Known Limitations
 
-*   **Twilio Trial Account:** If you are using a Twilio Trial account, you can only send SMS to **verified numbers** (numbers you added to "Verified Caller IDs" in Twilio Console). To send SMS to any customer, you must upgrade your Twilio account.
+*   **Twilio Trial Account:** If you are using a Twilio Trial account, you can **ONLY** send SMS to verified numbers.
+    *   **Error 21608:** If you see this error (or a 400 Bad Request), it means you are trying to message an unverified number.
+    *   **Solution:** Verify the number in your Twilio Console or upgrade your account.
 
 ## 📂 Project Structure
 

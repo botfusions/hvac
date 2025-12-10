@@ -5,6 +5,7 @@ import { VoiceAssistant } from './components/VoiceAssistant';
 import { ParticleNetwork } from './components/ParticleNetwork';
 import { AdminDashboard } from './components/AdminDashboard';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { BlogSection } from './components/BlogSection';
 import { CrmService } from './services/crmService';
 import { Customer, Language, Theme, VoiceName, VerificationMethod } from './types';
 
@@ -540,23 +541,20 @@ function App() {
 
               <div className="h-6 w-px bg-slate-300 dark:bg-slate-700 mx-2"></div>
 
-              <button
-                onClick={() => {
-                  const langs: Language[] = ['en', 'tr', 'es'];
-                  const currentIndex = langs.indexOf(lang);
-                  const nextIndex = (currentIndex + 1) % langs.length;
-                  setLang(langs[nextIndex]);
-                }}
-                className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-700"
-                title="Switch Language"
-              >
-                <Globe className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-                <span className="text-sm font-bold uppercase text-slate-700 dark:text-slate-200">
-                  {lang === 'en' && 'EN'}
-                  {lang === 'tr' && 'TR'}
-                  {lang === 'es' && 'ES'}
-                </span>
-              </button>
+              <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
+                {(['en', 'tr', 'es'] as Language[]).map((l) => (
+                  <button
+                    key={l}
+                    onClick={() => setLang(l)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${lang === l
+                      ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-white shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      }`}
+                  >
+                    {l.toUpperCase()}
+                  </button>
+                ))}
+              </div>
               <button
                 onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
                 className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-150 active:scale-90"
@@ -661,6 +659,8 @@ function App() {
           </div>
         </div>
       </section>
+
+      <BlogSection lang={lang} />
 
       {/* Footer */}
       <footer className="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
