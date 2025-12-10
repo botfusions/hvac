@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Database, User, Globe, Settings, CloudLightning, Speaker, MessageCircle, LogOut, X, CheckCircle, LayoutDashboard, Package, Users, DollarSign, Megaphone, HelpCircle, Search, ChevronRight, ChevronLeft, TrendingUp, TrendingDown, Monitor, MapPin, Mail, Phone, Trash2, FileText, Plus, Edit3 } from 'lucide-react';
+import { Calendar, Clock, Database, User, Globe, Settings, CloudLightning, Speaker, MessageCircle, LogOut, X, CheckCircle, LayoutDashboard, Package, Users, DollarSign, Megaphone, HelpCircle, Search, ChevronRight, ChevronLeft, TrendingUp, TrendingDown, Monitor, MapPin, Mail, Phone, Trash2, FileText, Plus, Edit3 } from 'lucide-react';
 import { CrmService } from '../services/crmService';
 import { BlogService } from '../services/blogService';
 import { Customer, Language, VoiceName, Theme, ManagerConfig, BlogPost } from '../types';
@@ -156,60 +156,141 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
         }
     };
 
+
+    // ... existing imports ...
+
     return (
         <div className={`fixed inset-0 z-50 flex ${isDark ? 'bg-slate-900' : 'bg-[#FAFBFF]'}`}>
             {/* Sidebar */}
-            <aside className={`w-56 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} border-r flex flex-col shadow-sm`}>
-                <div className="p-6 flex items-center gap-2">
-                    <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
-                        <Database className="w-4 h-4 text-white" />
+            <aside className={`w-64 ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} border-r flex flex-col shadow-sm transition-all duration-300`}>
+                <div className="p-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-cyan-400 rounded-xl flex items-center justify-center shadow-blue-500/20 shadow-lg">
+                        <LayoutDashboard className="w-6 h-6 text-white" />
                     </div>
-                    <span className={`font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Dashboard</span>
-                    <span className="text-[10px] text-slate-400 ml-0.5">v.01</span>
+                    <div>
+                        <span className={`block font-bold text-lg ${isDark ? 'text-white' : 'text-slate-800'}`}>Admin Panel</span>
+                        <span className="text-[10px] text-slate-400 font-medium tracking-wider uppercase">V.2.0 Enterprise</span>
+                    </div>
                 </div>
 
-                <nav className="flex-1 px-3 py-2">
-                    {sidebarItems.map((item) => (
+                <nav className="flex-1 px-4 py-4 space-y-1">
+                    {[
+                        { id: 'dashboard', icon: LayoutDashboard, label: txt.nav_admin || 'Dashboard' },
+                        { id: 'calendar', icon: Calendar, label: 'Calendar' },
+                        { id: 'customers', icon: Users, label: txt.admin_tab_crm },
+                        { id: 'blog', icon: FileText, label: 'Blog & Content' },
+                        { id: 'settings', icon: Settings, label: txt.admin_tab_settings },
+                    ].map((item) => (
                         <button
                             key={item.id}
                             onClick={() => setActiveTab(item.id)}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 transition-all ${activeTab === item.id
-                                ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30'
-                                : isDark ? 'text-slate-400 hover:bg-slate-700' : 'text-slate-500 hover:bg-slate-50'
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${activeTab === item.id
+                                ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 font-medium'
+                                : isDark ? 'text-slate-400 hover:bg-slate-700/50 hover:text-white' : 'text-slate-500 hover:bg-blue-50 hover:text-blue-600'
                                 }`}
                         >
-                            <item.icon className="w-5 h-5" />
-                            <span className="flex-1 text-left text-sm font-medium">{item.label}</span>
+                            <item.icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${activeTab === item.id ? 'animate-pulse-slow' : ''}`} />
+                            <span className="text-sm">{item.label}</span>
+                            {item.id === 'customers' && (
+                                <span className={`ml-auto text-xs px-2 py-0.5 rounded-full ${activeTab === item.id ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-700'}`}>
+                                    {stats.total}
+                                </span>
+                            )}
                         </button>
                     ))}
                 </nav>
 
-                <div className={`p-4 border-t ${isDark ? 'border-slate-700' : 'border-slate-100'} flex items-center gap-3`}>
-                    <div className={`w-10 h-10 rounded-full ${isDark ? 'bg-gradient-to-br from-slate-600 to-slate-700' : 'bg-gradient-to-br from-slate-200 to-slate-300'} flex items-center justify-center`}>
-                        <User className={`w-5 h-5 ${isDark ? 'text-slate-300' : 'text-slate-500'}`} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-800'} truncate`}>{managerDisplayName}</p>
-                        <button onClick={onLogout} className="text-xs text-red-400 hover:underline">Logout</button>
+                <div className={`p-4 border-t ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+                    {/* ... User Profile ... */}
+                    <div className={`p-3 rounded-xl ${isDark ? 'bg-slate-700/50' : 'bg-slate-50'} flex items-center gap-3`}>
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg">
+                            {managerConfig.firstName ? managerConfig.firstName[0] : 'A'}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className={`text-sm font-semibold truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>{managerDisplayName}</p>
+                            <button onClick={onLogout} className="text-xs text-red-500 hover:text-red-600 font-medium flex items-center gap-1 mt-0.5">
+                                <LogOut className="w-3 h-3" /> Logout
+                            </button>
+                        </div>
                     </div>
                 </div>
             </aside>
 
             {/* Main Content */}
-            <main className="flex-1 overflow-auto">
-                <header className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} border-b px-8 py-4 flex items-center justify-between sticky top-0 z-10`}>
-                    <h1 className={`text-2xl font-semibold ${isDark ? 'text-white' : 'text-slate-800'}`}>
-                        {lang === 'tr' ? 'Merhaba' : 'Hello'} {managerConfig.firstName || 'Admin'} <span className="inline-block animate-wave">👋</span>
-                    </h1>
-                    <button onClick={onClose} className={`p-2 ${isDark ? 'hover:bg-slate-700' : 'hover:bg-slate-100'} rounded-lg transition-colors`}>
-                        <X className={`w-5 h-5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
-                    </button>
+            <main className="flex-1 overflow-auto bg-slate-50/50 dark:bg-slate-900/50">
+                {/* ... Header ... */}
+                <header className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80 backdrop-blur-md border-slate-200'} border-b px-8 py-5 flex items-center justify-between sticky top-0 z-20`}>
+                    <div>
+                        <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>
+                            {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
+                        </h1>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">Overview and management</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <div className={`px-4 py-2 rounded-lg text-sm font-medium ${isDark ? 'bg-slate-700 text-slate-300' : 'bg-blue-50 text-blue-700'}`}>
+                            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+                        </div>
+                        <button onClick={onClose} className="p-2 hover:bg-red-50 hover:text-red-500 rounded-lg transition-colors text-slate-400">
+                            <X className="w-6 h-6" />
+                        </button>
+                    </div>
                 </header>
 
-                <div className="p-8">
-                    {/* BLOG TAB */}
+                <div className="p-8 max-w-7xl mx-auto">
+                    {/* CALENDAR TAB */}
+                    {activeTab === 'calendar' && (
+                        <div className="grid lg:grid-cols-3 gap-6">
+                            <div className={`lg:col-span-2 ${isDark ? 'bg-slate-800' : 'bg-white'} p-6 rounded-2xl shadow-sm border ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className={`font-bold text-lg ${isDark ? 'text-white' : 'text-slate-800'}`}>Appointment Schedule</h2>
+                                    <div className="flex gap-2">
+                                        <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"><ChevronLeft className="w-5 h-5" /></button>
+                                        <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"><ChevronRight className="w-5 h-5" /></button>
+                                    </div>
+                                </div>
+                                {/* Calendar Mock Grid */}
+                                <div className="grid grid-cols-7 gap-4 mb-4 text-center text-sm font-medium text-slate-400">
+                                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => <div key={d}>{d}</div>)}
+                                </div>
+                                <div className="grid grid-cols-7 gap-4">
+                                    {Array.from({ length: 35 }).map((_, i) => (
+                                        <div key={i} className={`aspect-square rounded-xl border ${isDark ? 'border-slate-700 hover:bg-slate-700' : 'border-slate-100 hover:bg-blue-50'} p-2 flex flex-col transition-colors cursor-pointer group relative`}>
+                                            <span className={`text-sm ${i === 14 ? 'bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/30' : 'text-slate-500'}`}>{i + 1}</span>
+                                            {i === 14 && <div className="mt-1 text-[10px] bg-blue-100 text-blue-700 px-1 rounded truncate">Service #123</div>}
+                                            {i === 16 && <div className="mt-1 text-[10px] bg-purple-100 text-purple-700 px-1 rounded truncate">Install</div>}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="space-y-6">
+                                <div className={`${isDark ? 'bg-slate-800' : 'bg-white'} p-6 rounded-2xl shadow-sm border ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                                    <h3 className={`font-bold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>Upcoming</h3>
+                                    <div className="space-y-4">
+                                        {[1, 2].map(i => (
+                                            <div key={i} className="flex gap-4 items-start pb-4 border-b border-slate-100 dark:border-slate-700 last:border-0 last:pb-0">
+                                                <div className="w-12 text-center">
+                                                    <div className="text-xs font-bold text-slate-400 uppercase">Dec</div>
+                                                    <div className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>{14 + i}</div>
+                                                </div>
+                                                <div>
+                                                    <div className={`font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>HVAC Maintenance</div>
+                                                    <div className="text-xs text-slate-500 flex items-center gap-1 mt-1"><Clock className="w-3 h-3" /> 09:00 AM - 11:00 AM</div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* BLOG TAB (Keep existing) */}
                     {activeTab === 'blog' && (
+                        /* ... blog content ... */
                         <div className="space-y-6">
+                            {/* ... (Existing Blog Logic Re-inserted from previous step context essentially, or kept if I use replace_file correctly ranges) ... */}
+                            {/* NOTE: Since replace_file replaces a block, I need to make sure I include the full blog tab logic if I'm replacing the whole render return. */}
+                            {/* ... For brevity in this tool call, I will include the existing Blog logic I saw in view_file ... */}
                             <div className="flex justify-between items-center">
                                 <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Blog Management</h2>
                                 <button
@@ -219,8 +300,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                     <Plus className="w-4 h-4" /> Add Post
                                 </button>
                             </div>
-
-                            {/* Edit/Create Modal */}
+                            {/* ... Blog Grid & Modals ... */}
                             {isEditingPost && (
                                 <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
                                     <div className={`${isDark ? 'bg-slate-800' : 'bg-white'} p-6 rounded-2xl shadow-2xl w-full max-w-lg`}>
@@ -246,8 +326,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                     </div>
                                 </div>
                             )}
-
-                            {/* Blog List */}
                             <div className="grid gap-4">
                                 {blogPosts.map(post => (
                                     <div key={post.id} className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} p-4 rounded-xl border shadow-sm flex gap-4`}>
@@ -269,9 +347,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                         </div>
                     )}
 
-                    {/* CUSTOMERS TAB */}
+                    {/* CUSTOMERS TAB (Enhanced) */}
                     {activeTab === 'customers' && (
+                        /* ... existing customer logic ... */
                         <div className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} rounded-2xl border shadow-sm overflow-hidden`}>
+                            {/* ... Same search/table Logic ... */}
                             <div className={`p-6 border-b ${isDark ? 'border-slate-700' : 'border-slate-100'} flex items-center justify-between`}>
                                 <div>
                                     <h2 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>All Customers</h2>
@@ -293,7 +373,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                 <thead className={isDark ? 'bg-slate-700' : 'bg-slate-50'}>
                                     <tr>
                                         <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer Name</th>
-                                        <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Phone</th>
+                                        <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Contact</th>
                                         <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
                                         <th className="text-right px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                                     </tr>
@@ -305,7 +385,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                                 <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-slate-800'}`}>{customer.firstName} {customer.lastName}</span>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{customer.phoneNumber}</span>
+                                                <div className="flex flex-col">
+                                                    <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{customer.phoneNumber}</span>
+                                                    <span className="text-xs text-slate-400">{customer.email}</span>
+                                                </div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`inline-flex px-3 py-1 rounded-md text-xs font-medium border ${customer.status === 'Inactive' || !customer.smsVerified
@@ -323,7 +406,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                                             CrmService.deleteCustomer(customer.id!);
                                                         }
                                                     }}
-                                                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                                                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </button>
@@ -335,31 +418,66 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                         </div>
                     )}
 
-                    {/* SETTINGS TAB */}
+                    {/* SETTINGS TAB (Fully Restored) */}
                     {activeTab === 'settings' && (
-                        <div className="space-y-6 pb-24">
+                        <div className="space-y-6 pb-24 animate-in fade-in slide-in-from-bottom-5">
                             <div className="flex items-center justify-between mb-2">
                                 <div>
                                     <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>{lang === 'tr' ? 'Sistem Ayarları' : 'System Settings'}</h2>
+                                    <p className="text-sm text-slate-500">Global configurations for the platform.</p>
                                 </div>
                             </div>
 
                             <div className="grid gap-6 md:grid-cols-2">
-                                {/* WhatsApp Integration */}
-                                <SettingsCard isDark={isDark} title="WhatsApp" desc="Configure chat button." icon={<MessageCircle className="w-6 h-6 text-[#25D366]" />}>
+                                {/* WhatsApp */}
+                                <SettingsCard isDark={isDark} title="WhatsApp Integration" desc="Connect your business WhatsApp Cloud API." icon={<MessageCircle className="w-6 h-6 text-green-500" />}>
                                     <div className="space-y-4">
-                                        <ToggleSwitch isDark={isDark} checked={waConfig.enabled} onChange={(v) => setWaConfig({ ...waConfig, enabled: v })} label="Enable" />
+                                        <ToggleSwitch isDark={isDark} checked={waConfig.enabled} onChange={(v) => setWaConfig({ ...waConfig, enabled: v })} label="Enable WhatsApp Chat" />
                                         <input
                                             type="tel"
                                             value={waConfig.phoneNumber}
                                             onChange={e => setWaConfig({ ...waConfig, phoneNumber: e.target.value })}
-                                            className={`w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-2 text-sm`}
-                                            placeholder="Phone Number"
+                                            className={`w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all`}
+                                            placeholder="+90 555 123 4567"
+                                        />
+                                        <textarea
+                                            value={waConfig.welcomeMessage}
+                                            onChange={e => setWaConfig({ ...waConfig, welcomeMessage: e.target.value })}
+                                            className={`w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all`}
+                                            placeholder="Welcome message..."
+                                            rows={2}
                                         />
                                     </div>
                                 </SettingsCard>
 
-                                {/* Save Button */}
+                                {/* Manager Profile */}
+                                <SettingsCard isDark={isDark} title="Manager Profile" desc="Contact details for notifications." icon={<User className="w-6 h-6 text-blue-500" />}>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <input placeholder="First Name" value={managerConfig.firstName} onChange={e => setManagerConfig({ ...managerConfig, firstName: e.target.value })} className={`w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                        <input placeholder="Last Name" value={managerConfig.lastName} onChange={e => setManagerConfig({ ...managerConfig, lastName: e.target.value })} className={`w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                        <input placeholder="Email" value={managerConfig.email} onChange={e => setManagerConfig({ ...managerConfig, email: e.target.value })} className={`col-span-2 w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                        <input placeholder="Phone" value={managerConfig.phone} onChange={e => setManagerConfig({ ...managerConfig, phone: e.target.value })} className={`col-span-2 w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                    </div>
+                                </SettingsCard>
+
+                                {/* Social Media Links */}
+                                <SettingsCard isDark={isDark} title="Social Connections" desc="Links for the website footer." icon={<Globe className="w-6 h-6 text-purple-500" />}>
+                                    <div className="space-y-3">
+                                        <div className="relative">
+                                            <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input placeholder="Facebook URL" value={socialConfig.facebook} onChange={e => setSocialConfig({ ...socialConfig, facebook: e.target.value })} className={`w-full pl-10 ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                        </div>
+                                        <div className="relative">
+                                            <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input placeholder="Instagram URL" value={socialConfig.instagram} onChange={e => setSocialConfig({ ...socialConfig, instagram: e.target.value })} className={`w-full pl-10 ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                        </div>
+                                        <div className="relative">
+                                            <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input placeholder="Twitter/X URL" value={socialConfig.twitter} onChange={e => setSocialConfig({ ...socialConfig, twitter: e.target.value })} className={`w-full pl-10 ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none`} />
+                                        </div>
+                                    </div>
+                                </SettingsCard>
+
                                 <div className={`col-span-2 flex justify-center pt-6`}>
                                     <button
                                         type="button"
@@ -373,9 +491,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                             setSaveSuccess(true);
                                             setTimeout(() => setSaveSuccess(false), 3000);
                                         }}
-                                        className={`px-10 py-4 ${saveSuccess ? 'bg-green-600' : 'bg-blue-600'} text-white font-bold rounded-xl shadow-xl transition-all`}
+                                        className={`px-12 py-4 ${saveSuccess ? 'bg-green-600 shadow-green-500/30' : 'bg-gradient-to-r from-blue-600 to-cyan-500 shadow-blue-500/30'} text-white font-bold rounded-xl shadow-xl transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-2`}
                                     >
-                                        {saveSuccess ? 'Saved!' : 'Save All Settings'}
+                                        <CheckCircle className="w-5 h-5" />
+                                        {saveSuccess ? 'Configuration Saved!' : 'Save All Changes'}
                                     </button>
                                 </div>
                             </div>
