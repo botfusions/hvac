@@ -13,10 +13,16 @@ export const BlogSection: React.FC<BlogSectionProps> = ({ lang }) => {
 
     React.useEffect(() => {
         const load = () => {
-            const allPosts = BlogService.getAllPosts();
-            // Since we don't have multi-language support in the simple service yet, 
-            // we just show all posts. In a real app, we'd filter by lang.
-            setPosts(allPosts);
+            try {
+                if (typeof window !== 'undefined') {
+                    const allPosts = BlogService.getAllPosts();
+                    setPosts(allPosts);
+                }
+            } catch (error) {
+                console.error("Failed to load blog posts:", error);
+                // Fallback to empty or initial state
+                setPosts([]);
+            }
         };
         load();
         window.addEventListener('blog-updated', load);
