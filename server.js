@@ -13,12 +13,8 @@ app.use(express.json());
 
 // Twilio Config from User
 // Twilio Config from User
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const apiKey = process.env.TWILIO_API_KEY;
-const apiSecret = process.env.TWILIO_API_SECRET;
-const fromNumber = process.env.TWILIO_FROM_NUMBER;
-
-const client = twilio(apiKey, apiSecret, { accountSid: accountSid });
+// const client = twilio(apiKey, apiSecret, { accountSid: accountSid });
+const client = null; // Twilio Service Paused for Gemini 3.1 Migration
 
 // Send WhatsApp
 app.post('/api/send-whatsapp', async (req, res) => {

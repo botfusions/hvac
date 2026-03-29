@@ -18,7 +18,7 @@ export const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({ lang, theme }) =
     const isDark = theme === 'dark';
 
     // Get manager name or company name
-    const agentName = managerConfig.firstName || 'APEX';
+    const agentName = managerConfig.firstName || 'RegAutoAI';
 
     const handleSendToWhatsApp = () => {
         if (!message.trim()) return;

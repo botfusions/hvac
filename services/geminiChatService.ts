@@ -21,7 +21,7 @@ export class GeminiChatService {
     this.chat = this.ai.chats.create({
       model: this.model,
       config: {
-        systemInstruction: `You are 'Apex', an intelligent HVAC Specialist Assistant (Text Support).
+        systemInstruction: `You are 'RegAutoAI', an intelligent HVAC Specialist Assistant (Text Support).
         
         KNOWLEDGE BASE:
         ${COMPANY_KNOWLEDGE}

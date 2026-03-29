@@ -1,9 +1,9 @@
-# Apex HVAC Systems - ABD Pazar Girişi Stratejik Plan
+# RegAutoAI HVAC Systems - ABD Pazar Girişi Stratejik Plan
 
 ## 📊 1. PROJENİN GENEL GÖRÜNÜMÜ
 
 ### Ürün Özeti
-**Apex HVAC Systems CRM & Landing Page Platform**
+**RegAutoAI HVAC Systems CRM & Landing Page Platform**
 - Modern, yüksek performanslı HVAC servis web sitesi
 - Entegre CRM ve Admin Dashboard
 - Twilio SMS bildirimleri ile otomatik müşteri yönetimi
@@ -358,7 +358,7 @@ Most HVAC business owners waste 10+ hours/week on:
 ❌ Missed follow-ups
 ❌ SMS juggling
 
-Apex HVAC CRM automates all that.
+RegAutoAI HVAC CRM automates all that.
 
 [Company Name] saved 12 hours/week in the first month.
 
@@ -444,7 +444,14 @@ Want a 5-minute demo?
 - %20 recurring commission (lifetime)
 - Aylık ödeme
 - Marketing materyalleri sağlanır
-- Affiliate portal + tracking
+- RegAutoAI AI Agent: The Future of HVAC Service Automation
+===================================================
+
+This document outlines the strategy for launching the RegAutoAI AI Agent as a standalone SaaS product for HVAC contractors in the US market.
+
+1. Product Vision: RegAutoAI
+--------------------------
+RegAutoAI (formerly RegAutoAI AI) is a specialized voice and chat AI agent designed to replace human dispatchers for HVAC companies.
 
 ---
 
@@ -516,7 +523,7 @@ What's your biggest challenge? Comment below 👇
 [Product tie-in]
 
 Save this post for later! 📌
-Follow @apexhvacsystems for more tips
+Follow @RegAutoAIhvacsystems for more tips
 
 #HVAC #HVACLife #HVACBusiness [8-12 relevant hashtags]
 ```
@@ -529,7 +536,7 @@ Follow @apexhvacsystems for more tips
 
 **Email 1: Welcome + Account Setup** (Hemen)
 ```
-Subject: Welcome to Apex HVAC Systems! 🎉 Let's Get Started
+Subject: Welcome to RegAutoAI HVAC Systems! 🎉 Let's Get Started
 
 Hi [First Name],
 
@@ -547,7 +554,7 @@ Need help? Reply to this email or schedule a call:
 [Calendar Link]
 
 Mike Thompson
-Founder, Apex HVAC Systems
+Founder, RegAutoAI HVAC Systems
 ```
 
 **Email 2: Setup Video** (Gün 2)
@@ -559,7 +566,7 @@ Hi [First Name],
 Not sure where to start? I recorded a quick video:
 
 [Video Thumbnail]
-"Apex HVAC Setup: Start to Finish"
+"RegAutoAI HVAC Setup: Start to Finish"
 
 You'll learn:
 - How to customize your website colors & logo
@@ -579,7 +586,7 @@ Subject: How Bob Got 23 New Customers in 90 Days
 
 Meet Bob Martinez from Dallas Comfort HVAC.
 
-Before Apex: Losing leads, manual phone logs, no web presence
+Before RegAutoAI: Losing leads, manual phone logs, no web presence
 After 90 days: 23 new customers, 10 hrs/week saved, 4.9★ Google rating
 
 [Case Study Link]
@@ -614,7 +621,7 @@ Already using it? Tell us what you think!
 
 **Email 5: Social Proof** (Gün 10)
 ```
-Subject: See What HVAC Pros Are Saying About Apex
+Subject: See What HVAC Pros Are Saying About RegAutoAI
 
 [First Name],
 
@@ -626,7 +633,7 @@ Don't just take our word for it:
 
 [Read All Reviews]
 
-Join 127 HVAC pros already growing with Apex.
+Join 127 HVAC pros already growing with RegAutoAI.
 
 Questions before you commit? Let's talk:
 [Schedule Call]
@@ -648,7 +655,7 @@ Don't lose access to:
 
 Continue for just $99/mo (or $79/mo annually).
 
-[Continue with Apex - Select Plan]
+[Continue with RegAutoAI - Select Plan]
 
 Need more time to decide? Reply and I'll extend your trial 7 days.
 ```
@@ -673,7 +680,7 @@ This offer expires in 24 hours.
 
 Not ready? No problem. Your data will be saved for 30 days.
 
-Thanks for trying Apex,
+Thanks for trying RegAutoAI,
 Mike
 ```
 
@@ -704,7 +711,7 @@ Summer heat = Non-stop phone calls
 
 Can your system handle it?
 
-Upgrade to Apex and get:
+Upgrade to RegAutoAI and get:
 ✅ Unlimited customer capacity
 ✅ 10,000 SMS/mo (normally 5K)
 ✅ Priority support
@@ -731,7 +738,7 @@ Upgrade to Apex and get:
 #### Instagram Post (1080x1080)
 ```
 [Tasarım Şablonu]
-- Üst: Apex logo
+- Üst: RegAutoAI logo
 - Ortası: Feature screenshot veya illustration
 - Alt: CTA button mockup
 - Renkler: Mavi gradient + glassmorphism effect
@@ -749,7 +756,7 @@ Upgrade to Apex and get:
 ```
 [Ad Creative]
 - Sol yarı: Testimonial quote + photo
-- Sağ yarı: "Before/After" - old system vs Apex
+- Sağ yarı: "Before/After" - old system vs RegAutoAI
 - Alt banner: "Start Free Trial"
 ```
 
@@ -767,20 +774,20 @@ Voiceover: "Missed calls, manual logs, no online presence.
 You're losing customers."
 
 [SOLUTION - 10 saniye]
-Visual: Apex dashboard, SMS notification, modern website
-Voiceover: "Apex gives you a professional website, automatic SMS,
+Visual: RegAutoAI dashboard, SMS notification, modern website
+Voiceover: "RegAutoAI gives you a professional website, automatic SMS,
 and a customer CRM. Setup in 5 minutes."
 
 [CTA - 5 saniye]
-Visual: Apex logo + pricing
-Voiceover: "Try free for 14 days. ApexHVAC.com"
-Text on screen: "ApexHVAC.com | Free Trial"
+Visual: RegAutoAI logo + pricing
+Voiceover: "Try free for 14 days. RegAutoAIHVAC.com"
+Text on screen: "RegAutoAIHVAC.com | Free Trial"
 ```
 
 #### 2-Minute Demo
 ```
 [INTRO - 15 saniye]
-"Hey, Mike here from Apex. Let me show you how to set up
+"Hey, Mike here from RegAutoAI. Let me show you how to set up
 your HVAC website and CRM in under 5 minutes."
 
 [SETUP - 45 saniye]
@@ -845,7 +852,7 @@ Glassmorphism UI that makes your business look professional.
 
 ✅ 5-Minute Setup
 No coding. No complicated training. If you can use Facebook,
-you can use Apex.
+you can use RegAutoAI.
 ```
 
 #### Pricing Section
@@ -881,7 +888,7 @@ Multi-location & franchise
 #### Testimonials Section
 ```
 [Video Testimonial 1]: Bob Martinez, Dallas Comfort HVAC
-"Before Apex, I was losing 2-3 leads a week because I couldn't
+"Before RegAutoAI, I was losing 2-3 leads a week because I couldn't
 keep up with phone calls. Now every lead gets instant SMS.
 I've gained 23 new customers in 3 months."
 
@@ -891,7 +898,7 @@ customers prefer Spanish, and now I can serve them properly."
 
 [Text Testimonial 3]: Carlos Rodriguez, Miami AC Pros
 "Setup took me literally 4 minutes. I was shocked. Other CRMs
-wanted $500 just for setup. Apex is plug-and-play."
+wanted $500 just for setup. RegAutoAI is plug-and-play."
 ```
 
 #### FAQ Section
@@ -901,7 +908,7 @@ A: About 5 minutes. Add your business info, pick a template,
 and you're live.
 
 Q: Do I need technical skills?
-A: No. If you can use Facebook or email, you can use Apex.
+A: No. If you can use Facebook or email, you can use RegAutoAI.
 
 Q: What if I need help?
 A: Email support for all plans. Professional+ gets priority
@@ -994,7 +1001,7 @@ A: Yes! English, Spanish, and Turkish are built-in.
 
 #### Ay 1: Hazırlık & Beta Başlatma
 **Hafta 1-2**:
-- [ ] Marketing website optimize etme (ApexHVAC.com)
+- [ ] Marketing website optimize etme (RegAutoAIHVAC.com)
 - [ ] Beta landing page oluşturma
 - [ ] Email sequences (Mailchimp/SendGrid setup)
 - [ ] LinkedIn profil & company page optimizasyonu
@@ -1142,7 +1149,7 @@ A: Yes! English, Spanish, and Turkish are built-in.
 - [ ] Trade show promo kampanyası (early signup discount)
 - [ ] Regional HVAC events katılımı (3 event)
 - [ ] Local networking (chambers of commerce)
-- [ ] Press release: "Apex HVAC Reaches 70 Customers"
+- [ ] Press release: "RegAutoAI HVAC Reaches 70 Customers"
 
 **KPI Hedefleri**:
 - 15 yeni müşteri (toplam 80)
@@ -1257,7 +1264,7 @@ Long-term Customer
 ### Customer Support
 
 #### Support Kanalları
-1. **Email Support**: support@apexhvacsystems.com
+1. **Email Support**: support@RegAutoAIhvacsystems.com
    - Response time: <4 saat (business hours)
    - 24/7 ticket submission
 
@@ -1354,7 +1361,7 @@ Long-term Customer
 ## ✅ AKSIYON PLANI - İLK 30 GÜN
 
 ### Hafta 1: Temel Hazırlık
-- [ ] Marketing website finalize (ApexHVAC.com)
+- [ ] Marketing website finalize (RegAutoAIHVAC.com)
 - [ ] Google Analytics + Tag Manager kurulumu
 - [ ] Email sequences yazma (7-email nurture)
 - [ ] Social media profiles optimize (LinkedIn, Facebook, Instagram)
@@ -1410,7 +1417,7 @@ Long-term Customer
 
 ## 🙏 SON NOTLAR
 
-Bu strateji, Apex HVAC Systems'i ABD pazarında **niche bir lider** olarak konumlandırmak için tasarlandı. Önemli vurgular:
+Bu strateji, RegAutoAI HVAC Systems'i ABD pazarında **niche bir lider** olarak konumlandırmak için tasarlandı. Önemli vurgular:
 
 1. **Niche Focus**: Küçük-orta HVAC şirketleri (5-50 çalışan). Herkese değil, doğru segmente hitap ediyoruz.
 
@@ -1426,7 +1433,7 @@ Bu strateji, Apex HVAC Systems'i ABD pazarında **niche bir lider** olarak konum
 
 ---
 
-**Hazırlayan**: Apex HVAC Systems Marketing Team
+**Hazırlayan**: RegAutoAI HVAC Systems Marketing Team
 **Tarih**: 8 Aralık 2024
 **Versiyon**: 1.0
 **Sonraki Review**: 30 gün sonra (7 Ocak 2025)

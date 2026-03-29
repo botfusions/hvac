@@ -60,6 +60,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
     const [managerConfig, setManagerConfig] = useState<ManagerConfig>(CrmService.getManagerConfig());
     const [saveSuccess, setSaveSuccess] = useState(false);
 
+    // Customer Add/Edit State
+    const [isEditingCustomer, setIsEditingCustomer] = useState(false);
+    const [currentCustomer, setCurrentCustomer] = useState<Partial<Customer>>({});
+
     // Blog Edit State
     const [isEditingPost, setIsEditingPost] = useState(false);
     const [currentPost, setCurrentPost] = useState<Partial<BlogPost>>({});
@@ -73,7 +77,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
         : managerConfig.firstName || 'Admin';
 
     useEffect(() => {
-        const saved = localStorage.getItem('apex_voice_name') as VoiceName;
+        const saved = localStorage.getItem('regautoai_voice_name') as VoiceName;
         if (saved) setSelectedVoice(saved);
     }, []);
 
@@ -104,12 +108,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
     const filteredCustomers = useMemo(() => {
         let result = [...customers];
         if (searchQuery) {
+            const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'support@regautoai.com';
             const q = searchQuery.toLowerCase();
             result = result.filter(c =>
                 (c.firstName || '').toLowerCase().includes(q) ||
                 (c.lastName || '').toLowerCase().includes(q) ||
                 (c.email || '').toLowerCase().includes(q) ||
-                (c.company || '').toLowerCase().includes(q)
+                (c.company || '').toLowerCase().includes(q) ||
+                (c.zipCode || '').toLowerCase().includes(q) ||
+                (c.serviceType || '').toLowerCase().includes(q)
             );
         }
         result = result.filter(c => c.firstName && c.firstName !== 'Unknown' && c.phoneNumber);
@@ -149,10 +156,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
     };
 
     const handleDeletePost = (id: string) => {
-        if (window.confirm('Delete this post?')) {
+        if (id && window.confirm('Delete this post?')) {
             BlogService.deletePost(id);
             setBlogPosts(BlogService.getAllPosts());
             window.dispatchEvent(new Event('blog-updated'));
+        }
+    };
+
+    const handleSaveCustomer = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const formData = new FormData(e.target as HTMLFormElement);
+        const locale = lang;
+
+        try {
+            if (currentCustomer.id) {
+                // Update logic if needed in the future
+            } else {
+                const newCustomer: Customer = {
+                    id: crypto.randomUUID(),
+                    firstName: formData.get('firstName') as string,
+                    lastName: formData.get('lastName') as string,
+                    fullName: `${formData.get('firstName')} ${formData.get('lastName')}`,
+                    email: formData.get('email') as string,
+                    phoneNumber: formData.get('phoneNumber') as string,
+                    zipCode: formData.get('zipCode') as string,
+                    serviceType: formData.get('serviceType') as string,
+                    urgency: formData.get('urgency') as string,
+                    status: 'Active',
+                    smsVerified: true,
+                    marketingConsent: true,
+                    language: locale as Language,
+                    interactions: [],
+                    createdAt: new Date().toISOString(),
+                    lastActive: new Date().toISOString()
+                };
+                await CrmService.createCustomer(newCustomer);
+            }
+            setCustomers(CrmService.getAllCustomers());
+            setIsEditingCustomer(false);
+            setCurrentCustomer({});
+            window.dispatchEvent(new Event('crm-updated'));
+        } catch (error) {
+            console.error('Error saving customer:', error);
+            alert('Failed to save customer.');
         }
     };
 
@@ -286,11 +332,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
 
                     {/* BLOG TAB (Keep existing) */}
                     {activeTab === 'blog' && (
-                        /* ... blog content ... */
                         <div className="space-y-6">
-                            {/* ... (Existing Blog Logic Re-inserted from previous step context essentially, or kept if I use replace_file correctly ranges) ... */}
-                            {/* NOTE: Since replace_file replaces a block, I need to make sure I include the full blog tab logic if I'm replacing the whole render return. */}
-                            {/* ... For brevity in this tool call, I will include the existing Blog logic I saw in view_file ... */}
                             <div className="flex justify-between items-center">
                                 <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Blog Management</h2>
                                 <button
@@ -300,7 +342,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                     <Plus className="w-4 h-4" /> Add Post
                                 </button>
                             </div>
-                            {/* ... Blog Grid & Modals ... */}
                             {isEditingPost && (
                                 <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
                                     <div className={`${isDark ? 'bg-slate-800' : 'bg-white'} p-6 rounded-2xl shadow-2xl w-full max-w-lg`}>
@@ -349,9 +390,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
 
                     {/* CUSTOMERS TAB (Enhanced) */}
                     {activeTab === 'customers' && (
-                        /* ... existing customer logic ... */
                         <div className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} rounded-2xl border shadow-sm overflow-hidden`}>
-                            {/* ... Same search/table Logic ... */}
                             <div className={`p-6 border-b ${isDark ? 'border-slate-700' : 'border-slate-100'} flex items-center justify-between`}>
                                 <div>
                                     <h2 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>All Customers</h2>
@@ -361,19 +400,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                         <input
                                             type="text"
-                                            placeholder="Search"
+                                            placeholder="Search name, phone, zip or service..."
                                             value={searchQuery}
                                             onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                                             className={`pl-10 pr-4 py-2 ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                         />
                                     </div>
+                                    <button
+                                        onClick={() => { setCurrentCustomer({}); setIsEditingCustomer(true); }}
+                                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 shadow-lg shadow-blue-600/20 text-sm font-medium transition-all"
+                                    >
+                                        <Plus className="w-4 h-4" /> Add Customer
+                                    </button>
                                 </div>
                             </div>
                             <table className="w-full">
                                 <thead className={isDark ? 'bg-slate-700' : 'bg-slate-50'}>
                                     <tr>
-                                        <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer Name</th>
+                                        <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
                                         <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Contact</th>
+                                        <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:table-cell">Service / Zip</th>
                                         <th className="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
                                         <th className="text-right px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                                     </tr>
@@ -388,6 +434,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                                 <div className="flex flex-col">
                                                     <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{customer.phoneNumber}</span>
                                                     <span className="text-xs text-slate-400">{customer.email}</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 hidden md:table-cell">
+                                                <div className="flex flex-col">
+                                                    <span className={`text-sm font-medium ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{customer.serviceType || 'Not specified'}</span>
+                                                    <span className="text-xs text-slate-400 capitalize">{customer.zipCode || 'No area'}</span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
@@ -415,6 +467,73 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                     ))}
                                 </tbody>
                             </table>
+
+                            {/* Add/Edit Customer Modal */}
+                            {isEditingCustomer && (
+                                <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+                                    <div className={`${isDark ? 'bg-slate-800' : 'bg-white'} p-8 rounded-2xl shadow-2xl w-full max-w-xl border ${isDark ? 'border-slate-700' : 'border-slate-100'}`}>
+                                        <div className="flex justify-between items-center mb-6">
+                                            <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                                                {currentCustomer.id ? 'Edit Customer' : 'Add New Customer'}
+                                            </h3>
+                                            <button onClick={() => setIsEditingCustomer(false)} className="text-slate-400 hover:text-red-500 transition-colors">
+                                                <X className="w-6 h-6" />
+                                            </button>
+                                        </div>
+                                        
+                                        <form onSubmit={handleSaveCustomer} className="space-y-5">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">First Name</label>
+                                                    <input name="firstName" required className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={currentCustomer.firstName || ''} onChange={e => setCurrentCustomer({ ...currentCustomer, firstName: e.target.value })} />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Last Name</label>
+                                                    <input name="lastName" required className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={currentCustomer.lastName || ''} onChange={e => setCurrentCustomer({ ...currentCustomer, lastName: e.target.value })} />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Phone Number</label>
+                                                    <input name="phoneNumber" required type="tel" className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={currentCustomer.phoneNumber || ''} onChange={e => setCurrentCustomer({ ...currentCustomer, phoneNumber: e.target.value })} />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</label>
+                                                    <input name="email" type="email" className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={currentCustomer.email || ''} onChange={e => setCurrentCustomer({ ...currentCustomer, email: e.target.value })} />
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Zip Code / Area</label>
+                                                    <input name="zipCode" className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={currentCustomer.zipCode || ''} onChange={e => setCurrentCustomer({ ...currentCustomer, zipCode: e.target.value })} placeholder="e.g. 10001" />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Service Type</label>
+                                                    <input name="serviceType" className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={currentCustomer.serviceType || ''} onChange={e => setCurrentCustomer({ ...currentCustomer, serviceType: e.target.value })} placeholder="e.g. AC Repair" />
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Urgency</label>
+                                                <select name="urgency" className={`w-full px-4 py-2.5 rounded-xl border ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200 shadow-sm'} focus:ring-2 focus:ring-blue-500 outline-none`} value={(currentCustomer as any).urgency || 'Normal'} onChange={e => setCurrentCustomer({ ...currentCustomer, urgency: e.target.value } as any)}>
+                                                    <option value="Normal">Normal</option>
+                                                    <option value="Urgent">Urgent (ASAP)</option>
+                                                    <option value="Emergency">Emergency</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex justify-end gap-3 mt-8">
+                                                <button type="button" onClick={() => setIsEditingCustomer(false)} className="px-6 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all">Cancel</button>
+                                                <button type="submit" className="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all hover:scale-[1.02] active:scale-95">
+                                                    {currentCustomer.id ? 'Save Changes' : 'Create Customer'}
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -444,7 +563,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                             value={waConfig.welcomeMessage}
                                             onChange={e => setWaConfig({ ...waConfig, welcomeMessage: e.target.value })}
                                             className={`w-full ${isDark ? 'bg-slate-700 border-slate-600 text-white' : 'bg-slate-50 border-slate-200'} border rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all`}
-                                            placeholder="Welcome message..."
+                                            placeholder="support@regautoai.com"
                                             rows={2}
                                         />
                                     </div>
@@ -486,7 +605,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ lang, theme, cur
                                             CrmService.setWhatsAppConfig(waConfig);
                                             CrmService.setSocialConfig(socialConfig);
                                             CrmService.setManagerConfig(managerConfig);
-                                            localStorage.setItem('apex_voice_name', selectedVoice);
+                                            localStorage.setItem('regautoai_voice_name', selectedVoice);
                                             window.dispatchEvent(new Event('config-updated'));
                                             setSaveSuccess(true);
                                             setTimeout(() => setSaveSuccess(false), 3000);

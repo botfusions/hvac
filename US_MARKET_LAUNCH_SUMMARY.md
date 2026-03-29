@@ -1,6 +1,6 @@
-# 🚀 Apex HVAC Systems - ABD Pazarı Lansman Özeti
+# 🚀 RegAutoAI HVAC Systems - ABD Pazarı Lansman Özeti
 
-**Proje Adı**: Apex HVAC Systems CRM & Landing Page
+**Proje Adı**: RegAutoAI HVAC Systems CRM & Landing Page
 **Hedef Pazar**: Amerika Birleşik Devletleri
 **Hazırlanma Tarihi**: 8 Aralık 2024
 **Statü**: ✅ Lansmana Hazır
@@ -319,9 +319,9 @@ Customer LTV:           [Target: $3,576]
 ## 📞 DESTEK & KAYNAKLAR
 
 ### İletişim
-- **Email**: support@apexhvacsystems.com
-- **Website**: https://apexhvacsystems.com
-- **LinkedIn**: /company/apex-hvac-systems
+- **Email**: support@RegAutoAIhvacsystems.com
+- **Website**: https://RegAutoAIhvacsystems.com
+- **LinkedIn**: /company/RegAutoAI-hvac-systems
 
 ### Yararlı Kaynaklar
 - **ACCA**: https://www.acca.org (Association membership)
@@ -397,7 +397,7 @@ Customer LTV:           [Target: $3,576]
 - Website yok
 
 **3 Ay Sonra** (Temmuz 2025):
-- Apex HVAC kurulumu (1 gün)
+- RegAutoAI HVAC kurulumu (1 gün)
 - Modern website canlı
 - Otomatik SMS notifications
 - +23 yeni müşteri (SMS takibi sayesinde)
@@ -412,7 +412,7 @@ Customer LTV:           [Target: $3,576]
 - **ROI: 450%** ($99/ay → $4,500/ay ilave gelir)
 
 **Testimonial**:
-> "Apex HVAC changed my business. Before, I was drowning in phone calls
+> "RegAutoAI HVAC changed my business. Before, I was drowning in phone calls
 > and losing customers because I couldn't follow up. Now, everything is
 > automatic. SMS notifications, customer management, professional website.
 > I gained 23 new customers in 90 days and saved 10 hours every week.
@@ -423,7 +423,7 @@ Customer LTV:           [Target: $3,576]
 
 ## 🎉 SONUÇ
 
-Apex HVAC Systems, ABD'deki **küçük-orta HVAC şirketleri** için **en uygun maliyetli** ve **kullanımı en kolay** CRM + Website çözümüdür.
+RegAutoAI HVAC Systems, ABD'deki **küçük-orta HVAC şirketleri** için **en uygun maliyetli** ve **kullanımı en kolay** CRM + Website çözümüdür.
 
 ### Neden Başarılı Olacak?
 
@@ -456,7 +456,7 @@ Funding:     Seed round ($2-5M)
 
 ---
 
-**Hazırlayan**: Apex HVAC Systems Strategy Team
+**Hazırlayan**: RegAutoAI HVAC Systems Strategy Team
 **Tarih**: 8 Aralık 2024
 **Versiyon**: 1.0
 **Sonraki Review**: 30 gün sonra (7 Ocak 2025)

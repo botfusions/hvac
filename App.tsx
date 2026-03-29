@@ -6,6 +6,7 @@ import { ParticleNetwork } from './components/ParticleNetwork';
 import { AdminDashboard } from './components/AdminDashboard';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { BlogSection } from './components/BlogSection';
+import { BlogPage } from './components/BlogPage';
 import { CrmService } from './services/crmService';
 import { Customer, Language, Theme, VoiceName, VerificationMethod } from './types';
 
@@ -25,13 +26,15 @@ const t = {
         stat_area: "Service Areas",
         stat_rate: "Efficiency Rating",
         form_title: "Schedule Service",
-        form_subtitle: "Verification Required",
+        form_subtitle: "Book your expert visit today.",
         form_fname: "First Name",
         form_lname: "Last Name",
         form_phone: "Phone Number",
         form_email: "Email Address",
-        form_send_otp: "Send Verification Code",
-        form_verify: "Verify & Submit",
+        form_service: "Service Type",
+        form_urgency: "Urgency Level",
+        form_zip: "ZIP Code",
+        form_submit: "Book Appointment",
         form_marketing: "I agree to receive service notifications and offers.",
         admin_login: "System Login",
         admin_pass: "Password",
@@ -50,7 +53,7 @@ const t = {
         voice_label: "Select Voice",
         wa_phone_label: "Business Phone Number",
         wa_msg_label: "Welcome Message",
-        verify_method: "Verification Method"
+        verify_method: "Contact Method"
     },
     tr: {
         nav_services: "Hizmetler",
@@ -66,13 +69,15 @@ const t = {
         stat_area: "Hizmet Bölgesi",
         stat_rate: "Müşteri Memnuniyeti",
         form_title: "Servis Randevusu Oluştur",
-        form_subtitle: "Doğrulama Gereklidir",
+        form_subtitle: "Randevunuzu hemen planlayın.",
         form_fname: "Adınız",
         form_lname: "Soyadınız",
         form_phone: "Telefon Numarası",
         form_email: "E-posta Adresi",
-        form_send_otp: "Doğrulama Kodu Gönder",
-        form_verify: "Doğrula ve Randevu Al",
+        form_service: "Servis Tipi",
+        form_urgency: "Aciliyet Durumu",
+        form_zip: "Posta Kodu",
+        form_submit: "Randevuyu Onayla",
         form_marketing: "Kampanya ve bakım hatırlatmalarını almayı kabul ediyorum.",
         admin_login: "Sistem Girişi",
         admin_pass: "Şifre",
@@ -91,7 +96,7 @@ const t = {
         voice_label: "Ses Seçimi",
         wa_phone_label: "İşletme Telefon Numarası",
         wa_msg_label: "Hoşgeldin Mesajı",
-        verify_method: "Doğrulama Yöntemi"
+        verify_method: "İletişim Tercihi"
     },
     es: {
         nav_services: "Servicios",
@@ -107,13 +112,15 @@ const t = {
         stat_area: "Áreas de Servicio",
         stat_rate: "Calificación de Eficiencia",
         form_title: "Programar Servicio",
-        form_subtitle: "Verificación Requerida",
+        form_subtitle: "Programe su visita de experto hoy.",
         form_fname: "Nombre",
         form_lname: "Apellido",
         form_phone: "Número de Teléfono",
         form_email: "Correo Electrónico",
-        form_send_otp: "Enviar Código de Verificación",
-        form_verify: "Verificar y Enviar",
+        form_service: "Tipo de Servicio",
+        form_urgency: "Nivel de Urgencia",
+        form_zip: "Código Postal",
+        form_submit: "Programar Cita",
         form_marketing: "Acepto recibir notificaciones de servicio y ofertas.",
         admin_login: "Inicio de Sesión del Sistema",
         admin_pass: "Contraseña",
@@ -138,53 +145,34 @@ const t = {
 
 // --- Lead Form Component ---
 const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
-    const [step, setStep] = useState<'details' | 'otp'>('details');
-    const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', phone: '', consent: false, preference: 'Phone' });
-    const [verifyMethod, setVerifyMethod] = useState<VerificationMethod>('SMS');
-    const [otp, setOtp] = useState('');
+    const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', phone: '', consent: false, preference: 'Phone', serviceType: '', urgency: '', zipCode: '' });
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
-    const txt = t[lang];
+    const txt = t[lang] || t['en']; // fallback
 
-    const handleSendOtp = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
-        // Send to Phone or Email based on selection
-        const target = verifyMethod === 'SMS' ? formData.phone : formData.email;
-        await CrmService.sendOtp(target, verifyMethod);
+        
+        const newCustomer = await CrmService.createCustomer({
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            email: formData.email,
+            phoneNumber: formData.phone,
+            marketingConsent: formData.consent,
+            smsVerified: false,
+            preferredContactMethod: formData.preference as any,
+            serviceType: formData.serviceType || 'Not Specified',
+            urgency: formData.urgency || 'Standard',
+            zipCode: formData.zipCode
+        });
+
+        CrmService.logInteraction(formData.phone, `Web Form Inquiry. Service: ${formData.serviceType}, Urgency: ${formData.urgency}, ZIP: ${formData.zipCode}`, 'web_form');
+        CrmService.sendCustomerConfirmation(newCustomer, lang);
+        CrmService.notifyManagerNewCustomer(newCustomer);
+
         setLoading(false);
-        setStep('otp');
-    };
-
-    const handleVerify = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        const target = verifyMethod === 'SMS' ? formData.phone : formData.email;
-        const verified = await CrmService.verifyOtp(target, otp);
-        setLoading(false);
-
-        if (verified) {
-            const newCustomer = await CrmService.createCustomer({
-                firstName: formData.firstName,
-                lastName: formData.lastName,
-                email: formData.email,
-                phoneNumber: formData.phone,
-                marketingConsent: formData.consent,
-                smsVerified: true,
-                preferredContactMethod: formData.preference as any
-            });
-            CrmService.logInteraction(formData.phone, `Web Form Inquiry. Pref: ${formData.preference}`, 'web_form');
-
-            CrmService.logInteraction(formData.phone, `Web Form Inquiry. Pref: ${formData.preference}`, 'web_form');
-
-            // Send confirmation WhatsApp (Auto)
-            CrmService.sendCustomerConfirmation(newCustomer, lang);
-            CrmService.notifyManagerNewCustomer(newCustomer);
-
-            setSuccess(true);
-        } else {
-            alert(lang === 'en' ? 'Invalid Code' : lang === 'es' ? 'Código Inválido' : 'Hatalı Kod');
-        }
+        setSuccess(true);
     };
 
     if (success) {
@@ -192,8 +180,7 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
             <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur p-8 rounded-2xl shadow-xl text-center border border-green-500/30">
                 <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
                 <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">{lang === 'en' ? 'Request Received' : lang === 'es' ? 'Solicitud Recibida' : 'Talebiniz Alındı'}</h3>
-                <p className="text-slate-600 dark:text-slate-300 mb-6">{lang === 'en' ? 'Our AI dispatcher will contact you shortly.' : lang === 'es' ? 'Nuestro asistente de IA se pondrá en contacto con usted en breve.' : 'Yapay zeka asistanımız en kısa sürede sizinle iletişime geçecektir.'}</p>
-
+                <p className="text-slate-600 dark:text-slate-300 mb-6">{lang === 'en' ? 'Our team will contact you shortly.' : lang === 'es' ? 'Nuestro equipo se pondrá en contacto pronto.' : 'Ekimiz en kısa sürede sizinle iletişime geçecektir.'}</p>
                 <button onClick={() => window.location.reload()} className="text-blue-500 hover:text-blue-600 underline text-sm">
                     {lang === 'tr' ? 'Yeni Form Doldur' : 'Submit New Form'}
                 </button>
@@ -207,20 +194,22 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{txt.form_title}</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">{txt.form_subtitle}</p>
 
-            {step === 'details' ? (
-                <form onSubmit={handleSendOtp} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                        <input
-                            required placeholder={txt.form_fname}
-                            className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
-                            value={formData.firstName} onChange={e => setFormData({ ...formData, firstName: e.target.value })}
-                        />
-                        <input
-                            required placeholder={txt.form_lname}
-                            className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
-                            value={formData.lastName} onChange={e => setFormData({ ...formData, lastName: e.target.value })}
-                        />
-                    </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                    <input
+                        required placeholder={txt.form_fname}
+                        className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
+                        value={formData.firstName} onChange={e => setFormData({ ...formData, firstName: e.target.value })}
+                    />
+                    <input
+                        required placeholder={txt.form_lname}
+                        className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
+                        value={formData.lastName} onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+                    />
+                </div>
+                
+                {/* Contact Information */}
+                <div className="grid grid-cols-2 gap-4">
                     <input
                         type="email" required placeholder={txt.form_email}
                         className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
@@ -231,56 +220,50 @@ const LeadForm = ({ lang, theme }: { lang: Language, theme: Theme }) => {
                         className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
                         value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })}
                     />
+                </div>
 
-                    {/* Verification Method Toggle */}
-                    <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
-                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase">{txt.verify_method}</label>
-                        <div className="flex gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setVerifyMethod('SMS')}
-                                className={`flex-1 py-2 text-sm rounded-md flex items-center justify-center gap-2 transition-colors ${verifyMethod === 'SMS' ? 'bg-blue-600 text-white shadow-sm' : 'hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300'}`}
-                            >
-                                <Smartphone className="w-4 h-4" /> SMS
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setVerifyMethod('Email')}
-                                className={`flex-1 py-2 text-sm rounded-md flex items-center justify-center gap-2 transition-colors ${verifyMethod === 'Email' ? 'bg-blue-600 text-white shadow-sm' : 'hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300'}`}
-                            >
-                                <Mail className="w-4 h-4" /> Email
-                            </button>
-                        </div>
-                    </div>
+                {/* Service Specifics */}
+                <div className="grid grid-cols-2 gap-4">
+                     <select
+                        required
+                        className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white"
+                        value={formData.serviceType} onChange={e => setFormData({ ...formData, serviceType: e.target.value })}
+                    >
+                        <option value="" disabled>{txt.form_service}</option>
+                        <option value="Installation">{lang==='tr'?'Kurulum':'Installation'}</option>
+                        <option value="Repair">{lang==='tr'?'Tamir/Arıza':'Repair'}</option>
+                        <option value="Maintenance">{lang==='tr'?'Bakım':'Maintenance'}</option>
+                        <option value="Consultation">{lang==='tr'?'Danışmanlık':'Consultation'}</option>
+                    </select>
 
-                    <label className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
-                        <input type="checkbox" required checked={formData.consent} onChange={e => setFormData({ ...formData, consent: e.target.checked })} className="mt-1" />
-                        {txt.form_marketing}
-                    </label>
-                    <button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2 transition-all">
-                        {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <Send className="w-4 h-4" />}
-                        {txt.form_send_otp}
-                    </button>
-                </form>
-            ) : (
-                <form onSubmit={handleVerify} className="space-y-4">
-                    <div className="text-center mb-4">
-                        <div className="text-sm text-slate-500 dark:text-slate-400">
-                            Code sent to {verifyMethod === 'SMS' ? formData.phone : formData.email} via {verifyMethod}
-                        </div>
-                        <button type="button" onClick={() => setStep('details')} className="text-xs text-blue-500 hover:underline">Change Info</button>
-                    </div>
-                    <input
-                        required placeholder="Enter Code"
-                        className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-center tracking-[0.5em] font-mono text-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white"
-                        value={otp} onChange={e => setOtp(e.target.value)}
-                    />
-                    <button type="submit" disabled={loading} className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2 transition-all">
-                        {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
-                        {txt.form_verify}
-                    </button>
-                </form>
-            )}
+                    <select
+                        required
+                        className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white"
+                        value={formData.urgency} onChange={e => setFormData({ ...formData, urgency: e.target.value })}
+                    >
+                        <option value="" disabled>{txt.form_urgency}</option>
+                        <option value="Emergency">{lang==='tr'?'Acil (Aynı Gün)':'Emergency (Same Day)'}</option>
+                        <option value="Standard">{lang==='tr'?'Normal (1-3 Gün)':'Standard (1-3 Days)'}</option>
+                        <option value="Flexible">{lang==='tr'?'Esnek Zamanlı':'Flexible'}</option>
+                    </select>
+                </div>
+
+                <input
+                    required placeholder={txt.form_zip}
+                    className="w-full bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
+                    value={formData.zipCode} onChange={e => setFormData({ ...formData, zipCode: e.target.value })}
+                />
+
+                <label className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+                    <input type="checkbox" required checked={formData.consent} onChange={e => setFormData({ ...formData, consent: e.target.checked })} className="mt-1" />
+                    {txt.form_marketing}
+                </label>
+
+                <button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2 transition-all">
+                    {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <Send className="w-4 h-4" />}
+                    {txt.form_submit}
+                </button>
+            </form>
         </div>
     );
 };
@@ -313,7 +296,7 @@ const AdminPanel = ({ lang, theme, onClose }: { lang: Language, theme: Theme, on
                 return hash.toString();
             };
 
-            const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@apexhvac.com';
+            const adminEmail = import.meta.env.VITE_ADMIN_EMAIL || 'admin@RegAutoAIhvac.com';
             const adminPasswordHash = import.meta.env.VITE_ADMIN_PASSWORD_HASH || simpleHash('demo2024');
 
             if (email.toLowerCase() === adminEmail.toLowerCase() && simpleHash(password) === adminPasswordHash) {
@@ -358,7 +341,7 @@ const AdminPanel = ({ lang, theme, onClose }: { lang: Language, theme: Theme, on
                                         setLoginError('');
                                     }}
                                     className="w-full bg-slate-900 border border-slate-600 rounded-lg py-3 pl-10 pr-4 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder:text-slate-600"
-                                    placeholder="admin@apexhvac.com"
+                                    placeholder="admin@RegAutoAIhvac.com"
                                     required
                                     autoFocus
                                 />
@@ -423,6 +406,8 @@ function App() {
     const [lang, setLang] = useState<Language>('tr');
     const [theme, setTheme] = useState<Theme>('light');
     const [showAdmin, setShowAdmin] = useState(false);
+    const [view, setView] = useState<'home' | 'blog'>('home');
+    const [activeBlogSlug, setActiveBlogSlug] = useState<string | null>(null);
     const [waConfig, setWaConfig] = useState(CrmService.getWhatsAppConfig());
     const [socialConfig, setSocialConfig] = useState(CrmService.getSocialConfig());
     const txt = t[lang];
@@ -532,12 +517,15 @@ function App() {
                             <div className="bg-blue-600 p-2 rounded-lg shadow-lg shadow-blue-500/30">
                                 <Fan className="w-6 h-6 text-white animate-spin-slow" />
                             </div>
-                            <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">APEX<span className="text-blue-500">.</span></span>
+                            <h1 className="text-2xl font-extrabold uppercase tracking-widest text-slate-900 dark:text-white drop-shadow-md">
+                                RegAutoAI <span className="text-blue-500">HVAC</span>
+                            </h1>
                         </div>
 
                         <div className="hidden md:flex space-x-8 items-center font-medium text-slate-600 dark:text-slate-300">
-                            <a href="#services" className="hover:text-blue-500 transition-colors">{txt.nav_services}</a>
-                            <a href="#about" className="hover:text-blue-500 transition-colors">{txt.nav_about}</a>
+                            <button onClick={() => { setView('home'); window.scrollTo(0, 0); }} className="hover:text-blue-500 transition-colors">{txt.nav_services}</button>
+                            <button onClick={() => { setView('blog'); setActiveBlogSlug(null); window.scrollTo(0, 0); }} className="hover:text-blue-500 transition-colors">{txt.nav_blog}</button>
+                            <button onClick={() => { setView('home'); window.scrollTo(0, 0); }} className="hover:text-blue-500 transition-colors">{txt.nav_about}</button>
 
                             <div className="h-6 w-px bg-slate-300 dark:bg-slate-700 mx-2"></div>
 
@@ -567,107 +555,117 @@ function App() {
                 </div>
             </nav>
 
-            {/* Hero Section */}
-            <section className="relative min-h-screen pt-20 flex items-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-150">
-                {/* Particle Network Background */}
-                <ParticleNetwork />
+            {view === 'blog' ? (
+                <BlogPage
+                    lang={lang}
+                    theme={theme}
+                    onBack={() => setView('home')}
+                    initialSlug={activeBlogSlug}
+                />
+            ) : (
+                <>
+                    <section className="relative min-h-screen pt-20 flex items-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-150">
+                        {/* Particle Network Background */}
+                        <ParticleNetwork />
 
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-2 gap-12 items-center">
-                    <div className="space-y-8 animate-in slide-in-from-left-10 duration-700">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-sm font-semibold backdrop-blur-sm">
-                            <Thermometer className="w-4 h-4" />
-                            <span>{txt.hero_badge}</span>
-                        </div>
-
-                        <h1 className="text-5xl lg:text-7xl font-extrabold text-slate-900 dark:text-white leading-tight">
-                            {lang === 'en' ? 'Intelligent' : lang === 'es' ? 'Soluciones' : 'Akıllı'} <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-400">HVAC</span> {lang === 'en' ? 'Solutions' : lang === 'es' ? 'Inteligentes' : 'Çözümleri'}
-                        </h1>
-
-                        <p className="text-xl text-slate-600 dark:text-slate-400 max-w-lg leading-relaxed">
-                            {txt.hero_subtitle}
-                        </p>
-
-                        <div className="flex flex-wrap gap-4">
-                            <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25">
-                                {txt.cta_estimate} <ArrowRight className="w-5 h-5" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="relative z-10 animate-in slide-in-from-right-10 duration-1000 delay-200">
-                        <LeadForm lang={lang} theme={theme} />
-                        {/* Decorative Elements */}
-                        <div className="absolute -z-10 -top-10 -right-10 w-64 h-64 bg-cyan-500/30 rounded-full blur-3xl animate-pulse-slow"></div>
-                        <div className="absolute -z-10 -bottom-10 -left-10 w-64 h-64 bg-blue-600/30 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Stats Section */}
-            <div className="bg-white dark:bg-slate-900 border-y border-slate-100 dark:border-slate-800 py-12 transition-colors duration-300">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
-                    {[
-                        { label: txt.stat_exp, value: '25+' },
-                        { label: txt.stat_proj, value: '15k+' },
-                        { label: txt.stat_area, value: '18' },
-                        { label: txt.stat_rate, value: '98%' },
-                    ].map((stat, idx) => (
-                        <div key={idx} className="text-center">
-                            <div className="text-4xl font-extrabold text-slate-900 dark:text-white mb-1 tracking-tight">{stat.value}</div>
-                            <div className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{stat.label}</div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Services Section */}
-            <section id="services" className="py-24 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl font-bold text-slate-900 dark:text-white">{txt.services_title}</h2>
-                    </div>
-
-                    <div className="grid md:grid-cols-3 gap-8">
-                        {services.map((svc, i) => (
-                            <div key={i} className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-xl border border-gray-100 dark:border-slate-800 group hover:shadow-2xl transition-all duration-300">
-                                {/* Image Area - Clean, no text */}
-                                <div className="h-56 w-full overflow-hidden relative">
-                                    <img
-                                        src={svc.image}
-                                        alt={svc.title}
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                        onError={(e) => {
-                                            (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1504381153258-177110684c95?auto=format&fit=crop&w=800&q=80";
-                                        }}
-                                    />
-                                    <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-2 gap-12 items-center">
+                            <div className="space-y-8 animate-in slide-in-from-left-10 duration-700">
+                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-sm font-semibold backdrop-blur-sm">
+                                    <Thermometer className="w-4 h-4" />
+                                    <span>{txt.hero_badge}</span>
                                 </div>
 
-                                {/* Text Area - Below Image */}
-                                <div className="p-8 flex-1 flex flex-col">
-                                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{svc.title}</h3>
-                                    <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed flex-1">
-                                        {svc.desc}
-                                    </p>
-                                    <div className="mt-6 pt-4 border-t border-gray-100 dark:border-slate-800 flex items-center text-blue-600 dark:text-blue-400 font-semibold text-sm">
-                                        {lang === 'en' ? 'Learn more' : 'Detaylı bilgi'} <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                                    </div>
+                                <h1 className="text-5xl lg:text-7xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                                    {lang === 'en' ? 'Intelligent' : lang === 'es' ? 'Soluciones' : 'Akıllı'} <br />
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-400">HVAC</span> {lang === 'en' ? 'Solutions' : lang === 'es' ? 'Inteligentes' : 'Çözümleri'}
+                                </h1>
+
+                                <p className="text-xl text-slate-600 dark:text-slate-400 max-w-lg leading-relaxed">
+                                    {txt.hero_subtitle}
+                                </p>
+
+                                <div className="flex flex-wrap gap-4">
+                                    <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25">
+                                        {txt.cta_estimate} <ArrowRight className="w-5 h-5" />
+                                    </button>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
-            <BlogSection lang={lang} />
+                            <div className="relative z-10 animate-in slide-in-from-right-10 duration-1000 delay-200">
+                                <LeadForm lang={lang} theme={theme} />
+                                {/* Decorative Elements */}
+                                <div className="absolute -z-10 -top-10 -right-10 w-64 h-64 bg-cyan-500/30 rounded-full blur-3xl animate-pulse-slow"></div>
+                                <div className="absolute -z-10 -bottom-10 -left-10 w-64 h-64 bg-blue-600/30 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Stats Section */}
+                    <div className="bg-white dark:bg-slate-900 border-y border-slate-100 dark:border-slate-800 py-12 transition-colors duration-300">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+                            {[
+                                { label: txt.stat_exp, value: '25+' },
+                                { label: txt.stat_proj, value: '15k+' },
+                                { label: txt.stat_area, value: '18' },
+                                { label: txt.stat_rate, value: '98%' },
+                            ].map((stat, idx) => (
+                                <div key={idx} className="text-center">
+                                    <div className="text-4xl font-extrabold text-slate-900 dark:text-white mb-1 tracking-tight">{stat.value}</div>
+                                    <div className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{stat.label}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Services Section */}
+                    <section id="services" className="py-24 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="text-center mb-16">
+                                <h2 className="text-3xl font-bold text-slate-900 dark:text-white">{txt.services_title}</h2>
+                            </div>
+
+                            <div className="grid md:grid-cols-3 gap-8">
+                                {services.map((svc, i) => (
+                                    <div key={i} className="flex flex-col h-full bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-xl border border-gray-100 dark:border-slate-800 group hover:shadow-2xl transition-all duration-300">
+                                        {/* Image Area - Clean, no text */}
+                                        <div className="h-56 w-full overflow-hidden relative">
+                                            <img
+                                                src={svc.image}
+                                                alt={svc.title}
+                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                onError={(e) => {
+                                                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1504381153258-177110684c95?auto=format&fit=crop&w=800&q=80";
+                                                }}
+                                            />
+                                            <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                                        </div>
+
+                                        {/* Text Area - Below Image */}
+                                        <div className="p-8 flex-1 flex flex-col">
+                                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{svc.title}</h3>
+                                            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed flex-1">
+                                                {svc.desc}
+                                            </p>
+                                            <div className="mt-6 pt-4 border-t border-gray-100 dark:border-slate-800 flex items-center text-blue-600 dark:text-blue-400 font-semibold text-sm">
+                                                {lang === 'en' ? 'Learn more' : 'Detaylı bilgi'} <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <BlogSection lang={lang} onPostClick={(slug) => { setView('blog'); setActiveBlogSlug(slug); window.scrollTo(0, 0); }} />
+                </>
+            )}
 
             {/* Footer */}
             <footer className="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
                 <div className="max-w-7xl mx-auto px-4 text-center">
                     <div className="flex items-center justify-center gap-2 mb-4">
                         <Fan className="w-6 h-6 text-blue-500" />
-                        <span className="text-2xl font-bold text-white">APEX.</span>
+                        <span className="text-2xl font-bold text-white">RegAutoAI.</span>
                     </div>
                     <div className="flex justify-center gap-6 mb-6">
                         {socialConfig.facebook && (
@@ -691,7 +689,7 @@ function App() {
                             </a>
                         )}
                     </div>
-                    <p className="text-sm">© 2024 Apex HVAC Systems. {txt.footer_rights}</p>
+                    <p className="text-sm">© 2024 RegAutoAI HVAC Systems. {txt.footer_rights}</p>
                 </div>
             </footer>
 

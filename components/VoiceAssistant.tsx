@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, X, Phone, Activity, AlertCircle, MessageSquare, Send, Keyboard, Volume2 } from 'lucide-react';
+import { Mic, MicOff, X, Phone, Activity, AlertCircle, MessageSquare, Send, Keyboard, Volume2, Fan } from 'lucide-react';
 import { GeminiLiveService } from '../services/geminiLiveService';
 import { GeminiChatService, ChatMessage } from '../services/geminiChatService';
 import { ConnectionState } from '../types';
@@ -31,7 +31,7 @@ export const VoiceAssistant: React.FC = () => {
     setMessages([{
         id: 'init',
         role: 'model',
-        text: 'Hello! I am Apex AI. How can I assist with your HVAC system today? (Merhaba! Nasıl yardımcı olabilirim?)',
+        text: 'Hello! I am RegAutoAI AI. How can I assist with your HVAC system today? (Merhaba! Nasıl yardımcı olabilirim?)',
         timestamp: new Date()
     }]);
 
@@ -131,10 +131,10 @@ export const VoiceAssistant: React.FC = () => {
           <div className="bg-brand-primary p-0">
              <div className="flex justify-between items-center p-4 text-white">
                 <div className="flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-white" />
-                    <h3 className="font-bold text-lg">Apex AI</h3>
+                    <Fan className="w-5 h-5 text-white animate-spin-slow" />
+                    <h3 className="font-bold text-lg">RegAutoAI AI</h3>
                 </div>
-                <button onClick={closeAssistant} className="text-gray-300 hover:text-white transition-colors">
+                <button onClick={closeAssistant} className="text-blue-100 hover:text-white transition-colors">
                     <X className="w-5 h-5" />
                 </button>
              </div>

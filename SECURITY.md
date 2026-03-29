@@ -8,7 +8,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, please email security@apexhvac.com
+If you discover a security vulnerability, please email security@regautoai.com
 
 Please do NOT open a public issue for security vulnerabilities.
 

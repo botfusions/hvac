@@ -6,9 +6,10 @@ import { BlogService } from '../services/blogService';
 
 interface BlogSectionProps {
     lang: Language;
+    onPostClick?: (slug: string) => void;
 }
 
-export const BlogSection: React.FC<BlogSectionProps> = ({ lang }) => {
+export const BlogSection: React.FC<BlogSectionProps> = ({ lang, onPostClick }) => {
     const [posts, setPosts] = React.useState<BlogPost[]>([]);
 
     React.useEffect(() => {
@@ -82,10 +83,13 @@ export const BlogSection: React.FC<BlogSectionProps> = ({ lang }) => {
                                 </p>
 
                                 <div className="mt-auto">
-                                    <a href={`#blog/${post.slug}`} className="inline-flex items-center text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
+                                    <button
+                                        onClick={() => onPostClick ? onPostClick(post.slug) : window.location.href = `#blog/${post.slug}`}
+                                        className="inline-flex items-center text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                                    >
                                         {lang === 'tr' ? 'Devamını Oku' : lang === 'es' ? 'Leer Más' : 'Read More'}
                                         <ArrowRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" />
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         </div>

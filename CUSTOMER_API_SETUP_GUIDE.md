@@ -1,8 +1,8 @@
-# 🚀 Apex HVAC Systems - Müşteri API Kurulum Kılavuzu
+# 🚀 RegAutoAI HVAC Systems - Müşteri API Kurulum Kılavuzu
 
 ## 📋 Gerekli API Anahtarları ve Servisler
 
-Apex HVAC Systems platformunuzun tam işlevselliğinden fararlanmak için aşağıdaki API anahtarlarına ihtiyacınız olacak. Bu kılavuz, her bir servisi nasıl alacağınızı ve yapılandıracağınızı adım adım açıklamaktadır.
+RegAutoAI HVAC Systems platformunuzun tam işlevselliğinden fararlanmak için aşağıdaki API anahtarlarına ihtiyacınız olacak. Bu kılavuz, her bir servisi nasıl alacağınızı ve yapılandıracağınızı adım adım açıklamaktadır.
 
 ---
 
@@ -47,7 +47,7 @@ Apex HVAC Systems platformunuzun tam işlevselliğinden fararlanmak için aşağ
 Adımlar:
 1. Email adresinize gelen doğrulama linkine tıklayın
 2. Telefon numaranıza gelen 6 haneli kodu girin
-3. İlk projenize isim verin (örn: "Apex HVAC Production")
+3. İlk projenize isim verin (örn: "RegAutoAI HVAC Production")
 ```
 
 ### Adım 2: Twilio Phone Number Alma
@@ -96,7 +96,7 @@ Twilio Console → API Keys & Tokens → Create API Key
 Adımlar:
 ```
 1. "Create new API key" butonuna tıklayın
-2. Friendly name: "Apex HVAC Production"
+2. Friendly name: "RegAutoAI HVAC Production"
 3. Key Type: "Standard" seçin
 4. "Create" butonuna tıklayın
 ```
@@ -143,7 +143,7 @@ Twilio Console → Messaging → Services → Create new Messaging Service
 
 Adımlar:
 ```
-1. Friendly Name: "Apex HVAC Notifications"
+1. Friendly Name: "RegAutoAI HVAC Notifications"
 2. Use Case: "Notifications, Alerts & Confirmations"
 3. Sender Pool: Aldığınız phone number'ı ekleyin
 4. "Create" butonuna tıklayın
@@ -209,8 +209,8 @@ Console → Select a project → New Project
 ```
 
 **Proje Bilgileri**:
-- Project Name: "Apex HVAC AI"
-- Project ID: `apex-hvac-ai-XXXXX` (otomatik oluşur)
+- Project Name: "RegAutoAI HVAC AI"
+- Project ID: `RegAutoAI-hvac-ai-XXXXX` (otomatik oluşur)
 - Organization: (varsa seçin, yoksa boş bırakın)
 
 ### Adım 2: Gemini AI API'yi Aktifleştirme
@@ -316,7 +316,7 @@ Body:
 
 #### 1.2. Proje Yapılandırması
 ```
-1. Project name: "Apex HVAC AI" (Google Cloud projeniz)
+1. Project name: "RegAutoAI HVAC AI" (Google Cloud projeniz)
 2. Google Analytics: Enable (önerilen)
 3. Analytics account: Default Account for Firebase
 4. "Create project" → 30-60 saniye bekleyin
@@ -331,7 +331,7 @@ Firebase Console → Project Overview → + Add app → Web (</> icon)
 
 #### 2.2. App Registration
 ```
-1. App nickname: "Apex HVAC Web"
+1. App nickname: "RegAutoAI HVAC Web"
 2. ✅ "Also set up Firebase Hosting" (seçin)
 3. "Register app"
 ```
@@ -341,9 +341,9 @@ Firebase Console → Project Overview → + Add app → Web (</> icon)
 // Göreceğiniz Firebase configuration:
 const firebaseConfig = {
   apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
-  authDomain: "apex-hvac-ai.firebaseapp.com",
-  projectId: "apex-hvac-ai",
-  storageBucket: "apex-hvac-ai.appspot.com",
+  authDomain: "RegAutoAI-hvac-ai.firebaseapp.com",
+  projectId: "RegAutoAI-hvac-ai",
+  storageBucket: "RegAutoAI-hvac-ai.appspot.com",
   messagingSenderId: "123456789012",
   appId: "1:123456789012:web:xxxxxxxxxxxxx",
   measurementId: "G-XXXXXXXXXX"
@@ -393,7 +393,7 @@ service firebase.storage {
 
 ## 🔐 4. API ANAHTARLARINI PLATFORMDA AYARLAMA
 
-### Adım 1: Apex HVAC Admin Dashboard'a Giriş
+### Adım 1: RegAutoAI HVAC Admin Dashboard'a Giriş
 
 ```
 1. https://yourdomain.com/admin adresine gidin
@@ -463,8 +463,8 @@ Admin Dashboard → Settings → API Configuration
 │  ┌───────────────────────────────────────────────┐ │
 │  │ {                                             │ │
 │  │   "apiKey": "AIza...",                        │ │
-│  │   "authDomain": "apex-hvac.firebaseapp.com",  │ │
-│  │   "projectId": "apex-hvac",                   │ │
+│  │   "authDomain": "RegAutoAI-hvac.firebaseapp.com",  │ │
+│  │   "projectId": "RegAutoAI-hvac",                   │ │
 │  │   ...                                         │ │
 │  │ }                                             │ │
 │  └───────────────────────────────────────────────┘ │
@@ -643,9 +643,9 @@ GOOGLE_GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 # Firebase
 FIREBASE_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-FIREBASE_AUTH_DOMAIN=apex-hvac.firebaseapp.com
-FIREBASE_PROJECT_ID=apex-hvac
-FIREBASE_STORAGE_BUCKET=apex-hvac.appspot.com
+FIREBASE_AUTH_DOMAIN=RegAutoAI-hvac.firebaseapp.com
+FIREBASE_PROJECT_ID=RegAutoAI-hvac
+FIREBASE_STORAGE_BUCKET=RegAutoAI-hvac.appspot.com
 FIREBASE_MESSAGING_SENDER_ID=123456789012
 FIREBASE_APP_ID=1:123456789012:web:xxxxxxxxxxxxx
 ```
@@ -737,11 +737,11 @@ Free tier limitine ulaştınız (15 req/dakika)
 
 ## 📞 9. DESTEK & İLETİŞİM
 
-### Apex HVAC Support
+### RegAutoAI HVAC Support
 
-**Email**: support@apexhvacsystems.com
-**Live Chat**: https://apexhvacsystems.com/support
-**Phone**: +1-800-APEX-HVAC (Enterprise customers only)
+**Email**: support@RegAutoAIhvacsystems.com
+**Live Chat**: https://RegAutoAIhvacsystems.com/support
+**Phone**: +1-800-RegAutoAI-HVAC (Enterprise customers only)
 
 **Response Time**:
 - Email: <4 hours (business hours)
@@ -826,7 +826,7 @@ Documentation:
    - API enable
    - Test request
 
-3. **"Apex HVAC Admin Configuration"** (5 min)
+3. **"RegAutoAI HVAC Admin Configuration"** (5 min)
    - API keys girişi
    - Test & verify
    - Troubleshooting
@@ -879,4 +879,4 @@ Documentation:
 
 **Son Güncelleme**: 8 Aralık 2024
 **Versiyon**: 1.0
-**Hazırlayan**: Apex HVAC Systems Technical Team
+**Hazırlayan**: RegAutoAI HVAC Systems Technical Team

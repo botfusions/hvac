@@ -1,6 +1,6 @@
 export const COMPANY_KNOWLEDGE = `
 COMPANY PROFILE:
-Name: Apex HVAC Systems (Apex İklimlendirme Sistemleri)
+Name: RegAutoAI HVAC Systems (RegAutoAI İklimlendirme Sistemleri)
 Established: 1999
 Location: Headquarters in Istanbul, Service branches in Ankara and Izmir.
 License: ISO 9001, HVAC-R Certified.
@@ -37,6 +37,6 @@ A: No. We are strictly HVAC. If a customer mentions roofing, politely correct th
 
 CONTACT:
 Phone: +90 555 123 4567
-Email: support@apexhvac.com
+Email: support@RegAutoAIhvac.com
 Emergency Line: Press 1 in main menu (Simulated).
 `;

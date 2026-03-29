@@ -38,7 +38,12 @@ export interface Customer {
   smsVerified: boolean;
   interactions: Interaction[];
   createdAt: string;
+  lastActive: string;
   preferredContactMethod?: 'Phone' | 'WhatsApp' | 'Email';
+  serviceType?: string;
+  urgency?: string;
+  zipCode?: string;
+  language?: Language;
 }
 
 export type Language = 'en' | 'tr' | 'es';
